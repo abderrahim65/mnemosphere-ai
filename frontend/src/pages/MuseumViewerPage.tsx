@@ -1,15 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Box, BookOpen, Share2, Link2Off, RefreshCw, Copy, Check } from 'lucide-react';
 import { api, ApiError } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import type { ExhibitDto, MuseumDetailDto, RoomDto } from '../types/api';
 import { DisclaimerBanner } from '../components/DisclaimerBanner';
-import { MuseumScene3D } from '../components/MuseumScene3D';
 import { ReadingMode2D } from '../components/ReadingMode2D';
 import { GuideDrawer } from '../components/GuideDrawer';
 import { FeedbackWidget } from '../components/FeedbackWidget';
 import { isWebGLAvailable, statusLabelFr } from '../utils/museum';
+
+// Lazy-load Three.js / R3F bundle so 2D reading mode and initial load stay lightweight
+const MuseumScene3D = lazy(() =>
+  import('../components/MuseumScene3D').then((m) => ({ default: m.MuseumScene3D }))
+);
 
 interface MuseumViewerPageProps {
   sharedToken?: string;
@@ -207,12 +211,14 @@ export function MuseumViewerPage({ sharedToken }: MuseumViewerPageProps) {
             </p>
           </div>
         ) : mode === '3d' && webglOk ? (
-          <MuseumScene3D
-            rooms={museum.rooms}
-            activeRoomIndex={activeRoomIndex}
-            onActiveRoomChange={setActiveRoomIndex}
-            onSelectExhibit={(exhibit, room) => setSelected({ exhibit, room })}
-          />
+          <Suspense fallback={<div className="card">Chargement de la scène 3D…</div>}>
+            <MuseumScene3D
+              rooms={museum.rooms}
+              activeRoomIndex={activeRoomIndex}
+              onActiveRoomChange={setActiveRoomIndex}
+              onSelectExhibit={(exhibit, room) => setSelected({ exhibit, room })}
+            />
+          </Suspense>
         ) : (
           <ReadingMode2D
             rooms={museum.rooms}

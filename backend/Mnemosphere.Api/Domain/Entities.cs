@@ -111,7 +111,6 @@ public sealed class Exhibit
     public string Title { get; set; } = string.Empty;
     public string Text { get; set; } = string.Empty;
     public string? AssetRef { get; set; }
-    public string? YearLabel { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 
     public ICollection<GuideMessage> GuideMessages { get; set; } = new List<GuideMessage>();

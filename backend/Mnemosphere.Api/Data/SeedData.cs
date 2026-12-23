@@ -58,9 +58,18 @@ public static class SeedData
         if (!seedOpts.Enabled)
             return;
 
+        var env = sp.GetRequiredService<IWebHostEnvironment>();
         var userManager = sp.GetRequiredService<UserManager<ApplicationUser>>();
-        var adminPassword = Environment.GetEnvironmentVariable("SEED_ADMIN_PASSWORD") ?? "Admin!Mnemo2026";
-        var userPassword = Environment.GetEnvironmentVariable("SEED_USER_PASSWORD") ?? "Etudiant!Mnemo2026";
+        var adminPassword = Environment.GetEnvironmentVariable("SEED_ADMIN_PASSWORD")
+            ?? (env.IsDevelopment() || env.IsEnvironment("Testing") ? "Admin!Mnemo2026" : null);
+        var userPassword = Environment.GetEnvironmentVariable("SEED_USER_PASSWORD")
+            ?? (env.IsDevelopment() || env.IsEnvironment("Testing") ? "Etudiant!Mnemo2026" : null);
+
+        if (string.IsNullOrWhiteSpace(adminPassword) || string.IsNullOrWhiteSpace(userPassword))
+        {
+            logger.LogWarning("Skipping demo user seeding outside Development because SEED_ADMIN_PASSWORD / SEED_USER_PASSWORD are not set.");
+            return;
+        }
 
         var admin = await EnsureUserAsync(userManager, seedOpts.AdminEmail, seedOpts.AdminDisplayName, adminPassword, quotaOpts.AdminDailyGenerations, [Roles.Admin, Roles.User], logger);
         var student = await EnsureUserAsync(userManager, seedOpts.UserEmail, seedOpts.UserDisplayName, userPassword, quotaOpts.DefaultDailyGenerations, [Roles.User], logger);

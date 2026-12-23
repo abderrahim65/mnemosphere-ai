@@ -73,7 +73,7 @@ public static class ApiEndpoints
             await signInManager.SignInAsync(user, isPersistent: true);
 
             return Results.Created("/api/auth/me", new UserDto(user.Id, user.Email!, user.DisplayName, [Roles.User], user.DailyQuota, 0, user.IsActive));
-        });
+        }).RequireRateLimiting("auth");
 
         auth.MapPost("/login", async (
             LoginRequest req,
@@ -93,7 +93,7 @@ public static class ApiEndpoints
             var roles = await userManager.GetRolesAsync(user);
             var usedToday = await CountUserGenerationsTodayAsync(db, user.Id);
             return Results.Ok(new UserDto(user.Id, user.Email!, user.DisplayName, roles.ToList(), user.DailyQuota, usedToday, user.IsActive));
-        });
+        }).RequireRateLimiting("auth");
 
         auth.MapPost("/logout", async (SignInManager<ApplicationUser> signInManager) =>
         {
@@ -231,7 +231,7 @@ public static class ApiEndpoints
             await queue.EnqueueAsync(new GenerationJob(museum.Id, IsResume: false));
             museum.Owner = user;
             return Results.Accepted($"/api/museums/{museum.Id}", MuseumMapper.ToDetail(museum));
-        });
+        }).RequireRateLimiting("generation");
 
         museums.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal principal, AppDbContext db) =>
         {

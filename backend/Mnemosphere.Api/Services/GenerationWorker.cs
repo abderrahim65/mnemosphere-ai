@@ -346,10 +346,14 @@ public sealed class GenerationWorker(
     GenerationQueue queue,
     IServiceScopeFactory scopeFactory,
     IOptions<AiOptions> options,
+    IHttpClientFactory httpClientFactory,
     ILogger<GenerationWorker> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        await RecoverInterruptedJobsAsync(stoppingToken);
+        _ = CheckNvidiaModelCatalogAsync(stoppingToken);
+
         var concurrency = Math.Clamp(options.Value.MaxConcurrentJobs, 1, 4);
         using var semaphore = new SemaphoreSlim(concurrency, concurrency);
 
@@ -376,6 +380,82 @@ public sealed class GenerationWorker(
                     semaphore.Release();
                 }
             }, stoppingToken);
+        }
+    }
+
+    private async Task RecoverInterruptedJobsAsync(CancellationToken ct)
+    {
+        try
+        {
+            using var scope = scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var stale = await db.Museums
+                .Include(m => m.Rooms)
+                .Where(m => m.Status == MuseumStatus.Generating || m.Status == MuseumStatus.Queued)
+                .ToListAsync(ct);
+
+            if (stale.Count == 0)
+                return;
+
+            foreach (var m in stale)
+            {
+                var hasRooms = m.Rooms.Count > 0;
+                m.Status = hasRooms ? MuseumStatus.Partial : MuseumStatus.Failed;
+                m.LastErrorCode = "SERVER_RESTARTED";
+                m.LastErrorMessage = hasRooms
+                    ? "Génération interrompue par un redémarrage du serveur. Les salles validées sont conservées ; cliquez sur Reprendre."
+                    : "Génération interrompue par un redémarrage du serveur. Vous pouvez relancer la génération.";
+                m.UpdatedAt = DateTimeOffset.UtcNow;
+            }
+
+            await db.SaveChangesAsync(ct);
+            logger.LogInformation("Recovered {Count} interrupted museum generation job(s) on startup.", stale.Count);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Startup recovery check skipped due to database error.");
+        }
+    }
+
+    private async Task CheckNvidiaModelCatalogAsync(CancellationToken ct)
+    {
+        var opts = options.Value;
+        var apiKey = opts.ResolveApiKey();
+        if (!string.Equals(opts.Provider, "Nvidia", StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(apiKey))
+        {
+            logger.LogInformation("AI startup check: running in Demo mode (offline-safe).");
+            return;
+        }
+
+        try
+        {
+            var client = httpClientFactory.CreateClient("nvidia-ai");
+            client.Timeout = TimeSpan.FromSeconds(10);
+            using var req = new HttpRequestMessage(HttpMethod.Get, opts.BaseUrl.TrimEnd('/') + "/models");
+            req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiKey);
+            using var resp = await client.SendAsync(req, ct);
+            if (!resp.IsSuccessStatusCode)
+            {
+                logger.LogWarning("AI startup check: build.nvidia.com /models returned HTTP {Status}.", (int)resp.StatusCode);
+                return;
+            }
+
+            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+            var ids = doc.RootElement.TryGetProperty("data", out var dataEl) && dataEl.ValueKind == JsonValueKind.Array
+                ? dataEl.EnumerateArray()
+                    .Select(x => x.TryGetProperty("id", out var idEl) ? idEl.GetString() : null)
+                    .Where(id => !string.IsNullOrWhiteSpace(id))
+                    .ToHashSet(StringComparer.Ordinal)
+                : new HashSet<string?>(StringComparer.Ordinal);
+
+            logger.LogInformation(
+                "AI startup check: primary={Primary} ({PrimaryOk}), fallback={Fallback} ({FallbackOk}).",
+                opts.Model, ids.Contains(opts.Model) ? "available" : "missing",
+                opts.FallbackModel, ids.Contains(opts.FallbackModel) ? "available" : "missing");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning("AI startup check unreachable (offline or timeout): {Message}", ex.Message);
         }
     }
 }

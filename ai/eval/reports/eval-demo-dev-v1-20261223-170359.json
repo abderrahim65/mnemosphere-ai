@@ -1,0 +1,645 @@
+{
+  "generatedAtUtc": "2026-12-23T17:03:59.7205401Z",
+  "mode": "demo",
+  "split": "dev",
+  "promptVersion": "v1",
+  "model": "demo-local-generator",
+  "topicsEvaluated": 20,
+  "roomsEvaluated": 81,
+  "firstTryValidPct": 100,
+  "afterRetryValidPct": 100,
+  "medianFirstRoomLatencyMs": 0.1,
+  "targets": {
+    "firstTryValidPct": 90,
+    "afterRetryValidPct": 98,
+    "medianFirstRoomLatencyMs": 15000
+  },
+  "details": [
+    {
+      "id": "D01",
+      "topic": "L\u0027histoire d\u0027Internet",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 4,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "D02",
+      "topic": "La r\u00E9volution de l\u0027imprimerie et la diffusion du savoir",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 4,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "D03",
+      "topic": "La biblioth\u00E8que d\u0027Alexandrie et le savoir antique",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "D04",
+      "topic": "L\u0027exploration de la Lune et le programme Apollo",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 4,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 5,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "D05",
+      "topic": "La d\u00E9couverte de la structure de l\u0027ADN",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 4,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "D06",
+      "topic": "L\u0027architecture islamique et les g\u00E9om\u00E9tries du zellige",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 4,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "D07",
+      "topic": "L\u0027histoire de l\u0027\u00E9lectricit\u00E9 de la pile de Volta au r\u00E9seau moderne",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 4,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 5,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "D08",
+      "topic": "La Renaissance italienne et la perspective",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 4,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "D09",
+      "topic": "Des chiffres antiques \u00E0 la cryptographie \u00E0 cl\u00E9 publique",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 4,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "D10",
+      "topic": "Le cycle de l\u0027eau et les \u00E9cosyst\u00E8mes fluviaux",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "D11",
+      "topic": "L\u0027\u00E9volution des instruments acoustiques vers la synth\u00E8se sonore",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 4,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "D12",
+      "topic": "L\u0027histoire du z\u00E9ro et de la num\u00E9ration positionnelle",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "D13",
+      "topic": "La cartographie maritime et l\u0027astrolabe",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 4,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "D14",
+      "topic": "Les grandes \u00E9tapes de la vaccination",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 4,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "D15",
+      "topic": "L\u0027\u00E9volution des langages de programmation de Fortran \u00E0 Rust",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 4,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 5,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "D16",
+      "topic": "L\u0027histoire du livre manuscrit au num\u00E9rique",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 4,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "D17",
+      "topic": "Les \u00E9nergies renouvelables et le solaire photovolta\u00EFque",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 4,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "D18",
+      "topic": "Des fr\u00E8res Lumi\u00E8re aux effets visuels num\u00E9riques",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 4,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "D19",
+      "topic": "Des r\u00E9seaux de neurones formels aux grands mod\u00E8les de langage",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 4,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 5,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "D20",
+      "topic": "Les routes commerciales transsahariennes",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 4,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    }
+  ]
+}

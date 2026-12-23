@@ -1,0 +1,81 @@
+{
+  "generatedAtUtc": "2026-12-23T17:05:08.1713918Z",
+  "mode": "nvidia",
+  "split": "dev",
+  "promptVersion": "v1",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "topicsEvaluated": 2,
+  "roomsEvaluated": 8,
+  "firstTryValidPct": 100,
+  "afterRetryValidPct": 100,
+  "medianFirstRoomLatencyMs": 18009.1,
+  "targets": {
+    "firstTryValidPct": 90,
+    "afterRetryValidPct": 98,
+    "medianFirstRoomLatencyMs": 15000
+  },
+  "details": [
+    {
+      "id": "D01",
+      "topic": "L\u0027histoire d\u0027Internet",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 4,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "D02",
+      "topic": "La r\u00E9volution de l\u0027imprimerie et la diffusion du savoir",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 4,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    }
+  ]
+}

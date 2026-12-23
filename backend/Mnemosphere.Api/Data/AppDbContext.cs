@@ -68,7 +68,6 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
             e.Property(x => x.Title).HasMaxLength(120);
             e.Property(x => x.Text).HasMaxLength(1000);
             e.Property(x => x.AssetRef).HasMaxLength(64);
-            e.Property(x => x.YearLabel).HasMaxLength(48);
 
             e.HasOne(x => x.Room)
                 .WithMany(r => r.Exhibits)

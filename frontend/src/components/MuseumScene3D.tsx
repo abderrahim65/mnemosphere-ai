@@ -5,7 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import type { ExhibitDto, RoomDto } from '../types/api';
-import { layoutLabelFr, MOOD_PALETTE, prefersReducedMotion, exhibitTypeLabelFr } from '../utils/museum';
+import { layoutLabelFr, MOOD_PALETTE, prefersReducedMotion, exhibitTypeLabelFr, resolveLocalAssetUrl } from '../utils/museum';
 import { ArtifactPrefab } from './ArtifactPrefab';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -149,6 +149,46 @@ function ExhibitMesh({
     );
   }, [exhibit.title, exhibit.text, exhibit.type, accent]);
 
+  // Load local SVG exhibit illustration onto a CanvasTexture for type === 'image' (100% offline local asset)
+  const [imageTexture, setImageTexture] = useState<CanvasTexture | null>(null);
+  useEffect(() => {
+    if (exhibit.type !== 'image') {
+      setImageTexture(null);
+      return;
+    }
+    const url = resolveLocalAssetUrl(exhibit.assetId);
+    if (!url) {
+      setImageTexture(null);
+      return;
+    }
+    let disposed = false;
+    let tex: CanvasTexture | null = null;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      if (disposed) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 420;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        tex = new CanvasTexture(canvas);
+        tex.colorSpace = SRGBColorSpace;
+        tex.needsUpdate = true;
+        setImageTexture(tex);
+      }
+    };
+    img.onerror = () => {
+      if (!disposed) setImageTexture(null);
+    };
+    img.src = url;
+    return () => {
+      disposed = true;
+      tex?.dispose();
+    };
+  }, [exhibit.type, exhibit.assetId]);
+
   const labelTexture = useMemo(
     () => createTextTexture(exhibit.title, '', '#2b313c', '#f6f2ea', accent, 512, 110),
     [exhibit.title, accent]
@@ -198,7 +238,7 @@ function ExhibitMesh({
           </mesh>
           <mesh position={[0, 0, 0.075]}>
             <planeGeometry args={[2.16, 1.28]} />
-            <meshBasicMaterial map={panelTexture} />
+            <meshBasicMaterial map={imageTexture ?? panelTexture} />
           </mesh>
         </group>
       )}

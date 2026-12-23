@@ -351,10 +351,6 @@ namespace Mnemosphere.Api.Data.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)");
 
-                    b.Property<string>("YearLabel")
-                        .HasMaxLength(48)
-                        .HasColumnType("character varying(48)");
-
                     b.HasKey("Id");
 
                     b.HasIndex("RoomId", "OrderIndex")
