@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Caractères d'imprimerie">
+  <rect width="640" height="420" fill="#efe4d2"/>
+  <rect x="115" y="75" width="410" height="260" fill="#d9c6aa" stroke="#4a3728" stroke-width="4"/>
+  <g fill="#2b211a" font-family="Georgia, serif" font-weight="bold" text-anchor="middle">
+    <rect x="145" y="105" width="76" height="86" fill="#3a2c22"/><text x="183" y="168" fill="#f6efe3" font-size="58">A</text>
+    <rect x="236" y="105" width="76" height="86" fill="#7a4424"/><text x="274" y="168" fill="#f6efe3" font-size="58">M</text>
+    <rect x="327" y="105" width="76" height="86" fill="#3a2c22"/><text x="365" y="168" fill="#f6efe3" font-size="58">G</text>
+    <rect x="418" y="105" width="76" height="86" fill="#3a2c22"/><text x="456" y="168" fill="#f6efe3" font-size="58">R</text>
+    <rect x="145" y="210" width="167" height="90" fill="#5d4b3c"/>
+    <rect x="327" y="210" width="76" height="90" fill="#3a2c22"/><text x="365" y="274" fill="#f6efe3" font-size="54">S</text>
+    <rect x="418" y="210" width="76" height="90" fill="#3a2c22"/><text x="456" y="274" fill="#f6efe3" font-size="54">E</text>
+  </g>
+  <line x1="165" y1="242" x2="292" y2="242" stroke="#f6efe3" stroke-width="5"/>
+  <line x1="165" y1="264" x2="262" y2="264" stroke="#f6efe3" stroke-width="5"/>
+  <text x="32" y="388" fill="#4a3728" font-family="ui-monospace, monospace" font-size="14" letter-spacing="2">PLANCHE 03 · CASSE TYPOGRAPHIQUE</text>
+</svg>

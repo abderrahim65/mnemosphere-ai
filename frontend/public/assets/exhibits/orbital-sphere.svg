@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Sphère orbitale">
+  <rect width="640" height="420" fill="#17202b"/>
+  <circle cx="320" cy="205" r="95" fill="#2a405d" stroke="#d49e4b" stroke-width="3"/>
+  <ellipse cx="320" cy="205" rx="185" ry="48" fill="none" stroke="#8fb8ee" stroke-width="3" transform="rotate(-18 320 205)"/>
+  <ellipse cx="320" cy="205" rx="155" ry="38" fill="none" stroke="#e9dcc4" stroke-width="2" transform="rotate(22 320 205)" opacity="0.8"/>
+  <circle cx="480" cy="148" r="10" fill="#f2dfc0"/>
+  <circle cx="176" cy="162" r="7" fill="#d49e4b"/>
+  <text x="32" y="388" fill="#c7d8ec" font-family="ui-monospace, monospace" font-size="14" letter-spacing="2">PLANCHE 11 · SPHÈRE D'INTERCONNEXION</text>
+</svg>

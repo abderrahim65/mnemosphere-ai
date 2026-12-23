@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Atlas stellaire">
+  <rect width="640" height="420" fill="#131926"/>
+  <g fill="none" stroke="#c89b54" stroke-width="1.5" opacity="0.5">
+    <circle cx="320" cy="200" r="165"/><circle cx="320" cy="200" r="120"/>
+    <circle cx="320" cy="200" r="75"/><ellipse cx="320" cy="200" rx="165" ry="60"/>
+    <ellipse cx="320" cy="200" rx="60" ry="165"/>
+  </g>
+  <g stroke="#8fb8ee" stroke-width="1.8" opacity="0.7">
+    <polyline points="175,140 250,115 320,175 415,125 468,210" fill="none"/>
+    <polyline points="215,275 305,245 385,285 468,210" fill="none"/>
+  </g>
+  <g fill="#f6efe2">
+    <circle cx="175" cy="140" r="5"/><circle cx="250" cy="115" r="7"/>
+    <circle cx="320" cy="175" r="9"/><circle cx="415" cy="125" r="6"/>
+    <circle cx="468" cy="210" r="6"/><circle cx="215" cy="275" r="5"/>
+    <circle cx="305" cy="245" r="7"/><circle cx="385" cy="285" r="5"/>
+  </g>
+  <text x="32" y="388" fill="#d9c6a3" font-family="ui-monospace, monospace" font-size="14" letter-spacing="2">PLANCHE 07 · ATLAS GLOBAL</text>
+</svg>

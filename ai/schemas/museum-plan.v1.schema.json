@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mnemosphere.local/schemas/museum-plan.v1.schema.json",
+  "title": "Mnemosphere Museum Plan v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "summary", "rooms"],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 120
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 600
+    },
+    "rooms": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["order", "title", "focus", "mood", "layout"],
+        "properties": {
+          "order": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 100
+          },
+          "focus": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 300
+          },
+          "mood": {
+            "type": "string",
+            "enum": ["blueprint", "warm", "night"]
+          },
+          "layout": {
+            "type": "string",
+            "enum": ["corridor", "circle", "gallery"]
+          }
+        }
+      }
+    }
+  }
+}

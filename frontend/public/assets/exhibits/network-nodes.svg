@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Graphe de nœuds réseau">
+  <rect width="640" height="420" fill="#102542"/>
+  <g stroke="#294e80" stroke-width="1" opacity="0.5">
+    <path d="M0 70H640M0 140H640M0 210H640M0 280H640M0 350H640M80 0V420M160 0V420M240 0V420M320 0V420M400 0V420M480 0V420M560 0V420"/>
+  </g>
+  <g stroke="#7eb6ff" stroke-width="2.5" opacity="0.85">
+    <line x1="120" y1="210" x2="250" y2="120"/>
+    <line x1="120" y1="210" x2="260" y2="300"/>
+    <line x1="250" y1="120" x2="400" y2="145"/>
+    <line x1="250" y1="120" x2="260" y2="300"/>
+    <line x1="260" y1="300" x2="420" y2="290"/>
+    <line x1="400" y1="145" x2="420" y2="290"/>
+    <line x1="400" y1="145" x2="530" y2="205"/>
+    <line x1="420" y1="290" x2="530" y2="205"/>
+  </g>
+  <g fill="#f6f2ea" stroke="#d9a14a" stroke-width="4">
+    <circle cx="120" cy="210" r="18"/>
+    <circle cx="250" cy="120" r="15"/>
+    <circle cx="260" cy="300" r="16"/>
+    <circle cx="400" cy="145" r="20"/>
+    <circle cx="420" cy="290" r="14"/>
+    <circle cx="530" cy="205" r="18"/>
+  </g>
+  <text x="32" y="388" fill="#c7dcf7" font-family="ui-monospace, monospace" font-size="14" letter-spacing="2">PLANCHE 01 · TOPOLOGIE EN NŒUDS</text>
+</svg>

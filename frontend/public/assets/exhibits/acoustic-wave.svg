@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Onde acoustique">
+  <rect width="640" height="420" fill="#1e242c"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M40 210 Q110 80 180 210 T320 210 T460 210 T600 210" stroke="#7fb0d9" stroke-width="5"/>
+    <path d="M40 210 Q110 130 180 210 T320 210 T460 210 T600 210" stroke="#d49e4b" stroke-width="3.5" opacity="0.85"/>
+    <path d="M40 210 Q110 295 180 210 T320 210 T460 210 T600 210" stroke="#e8decb" stroke-width="2" opacity="0.5"/>
+  </g>
+  <line x1="40" y1="210" x2="600" y2="210" stroke="#ffffff" stroke-width="1" opacity="0.25"/>
+  <text x="32" y="388" fill="#c7d4e2" font-family="ui-monospace, monospace" font-size="14" letter-spacing="2">PLANCHE 08 · ONDE ACOUSTIQUE</text>
+</svg>

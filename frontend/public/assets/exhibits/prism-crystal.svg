@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Prisme optique">
+  <rect width="640" height="420" fill="#f3efe7"/>
+  <line x1="40" y1="215" x2="255" y2="215" stroke="#1b2636" stroke-width="6"/>
+  <polygon points="320,80 435,305 205,305" fill="#dfe8f2" stroke="#1b2636" stroke-width="4"/>
+  <line x1="382" y1="196" x2="600" y2="152" stroke="#1d4d8f" stroke-width="6"/>
+  <line x1="389" y1="212" x2="600" y2="212" stroke="#2f6c5a" stroke-width="6"/>
+  <line x1="396" y1="228" x2="600" y2="274" stroke="#b97c2f" stroke-width="6"/>
+  <text x="32" y="388" fill="#2a3545" font-family="ui-monospace, monospace" font-size="14" letter-spacing="2">PLANCHE 10 · PRISME DOCUMENTAIRE</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Planche botanique">
+  <rect width="640" height="420" fill="#e9efe6"/>
+  <rect x="40" y="32" width="560" height="356" fill="none" stroke="#476652" stroke-width="2"/>
+  <path d="M320 330 Q318 210 325 90" fill="none" stroke="#2f5a44" stroke-width="5"/>
+  <g fill="#4d7f63" opacity="0.88">
+    <path d="M322 280 C240 275 210 225 225 190 C275 205 305 240 322 280Z"/>
+    <path d="M322 250 C405 242 438 192 420 158 C372 175 342 208 322 250Z"/>
+    <path d="M323 190 C252 178 232 130 250 102 C292 120 310 152 323 190Z"/>
+    <path d="M324 155 C386 142 405 100 388 76 C352 94 335 124 324 155Z"/>
+  </g>
+  <g stroke="#e9efe6" stroke-width="1.5" fill="none">
+    <path d="M312 270 L248 218"/><path d="M332 240 L398 188"/>
+    <path d="M315 180 L264 126"/><path d="M332 146 L374 100"/>
+  </g>
+  <text x="56" y="370" fill="#2f5a44" font-family="ui-monospace, monospace" font-size="14" letter-spacing="2">PLANCHE 04 · ÉTUDE BOTANIQUE</text>
+</svg>

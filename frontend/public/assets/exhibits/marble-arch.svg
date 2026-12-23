@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Arche géométrique">
+  <rect width="640" height="420" fill="#ebe4d7"/>
+  <rect x="140" y="95" width="360" height="255" fill="#d3c7b4" stroke="#3a332b" stroke-width="3"/>
+  <path d="M210 350 V215 A110 110 0 0 1 430 215 V350 Z" fill="#1e2b3c"/>
+  <path d="M250 350 V225 A70 70 0 0 1 390 225 V350 Z" fill="#f6f2ea" opacity="0.22"/>
+  <line x1="140" y1="130" x2="500" y2="130" stroke="#9e8767" stroke-width="3"/>
+  <text x="32" y="388" fill="#3a332b" font-family="ui-monospace, monospace" font-size="14" letter-spacing="2">PLANCHE 05 · ARCHE ARCHITECTURALE</text>
+</svg>

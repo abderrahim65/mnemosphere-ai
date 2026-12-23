@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Monolithe géométrique">
+  <rect width="640" height="420" fill="#e7e1d5"/>
+  <polygon points="235,340 235,105 320,75 320,340" fill="#232830"/>
+  <polygon points="320,340 320,75 405,105 405,340" fill="#465060"/>
+  <line x1="110" y1="340" x2="530" y2="340" stroke="#9e8767" stroke-width="4"/>
+  <rect x="275" y="160" width="90" height="4" fill="#d49e4b"/>
+  <text x="32" y="388" fill="#2d333d" font-family="ui-monospace, monospace" font-size="14" letter-spacing="2">PLANCHE 09 · MONOLITHE DE MÉMOIRE</text>
+</svg>

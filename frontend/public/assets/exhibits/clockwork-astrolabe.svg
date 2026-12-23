@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Astrolabe mécanique">
+  <rect width="640" height="420" fill="#231c15"/>
+  <g fill="none" stroke="#d49e4b" stroke-width="2.5">
+    <circle cx="320" cy="205" r="148"/>
+    <circle cx="320" cy="205" r="122" stroke-dasharray="6 8" opacity="0.7"/>
+    <circle cx="320" cy="205" r="88"/>
+    <ellipse cx="320" cy="205" rx="140" ry="52" transform="rotate(-24 320 205)"/>
+    <ellipse cx="320" cy="205" rx="115" ry="42" transform="rotate(34 320 205)" opacity="0.8"/>
+    <line x1="150" y1="205" x2="490" y2="205" opacity="0.45"/>
+    <line x1="320" y1="35" x2="320" y2="375" opacity="0.45"/>
+  </g>
+  <circle cx="320" cy="205" r="14" fill="#f3dfb8"/>
+  <circle cx="320" cy="57" r="9" fill="none" stroke="#d49e4b" stroke-width="3"/>
+  <text x="32" y="388" fill="#ebd6af" font-family="ui-monospace, monospace" font-size="14" letter-spacing="2">PLANCHE 02 · ASTROLABE</text>
+</svg>
