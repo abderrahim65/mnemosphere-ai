@@ -1,0 +1,37 @@
+{
+  "generatedAtUtc": "2026-12-23T17:13:14.6401970Z",
+  "mode": "nvidia",
+  "split": "dev",
+  "promptVersion": "v2",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "topicsEvaluated": 3,
+  "roomsEvaluated": 0,
+  "firstTryValidPct": 0,
+  "afterRetryValidPct": 0,
+  "medianFirstRoomLatencyMs": null,
+  "targets": {
+    "firstTryValidPct": 90,
+    "afterRetryValidPct": 98,
+    "medianFirstRoomLatencyMs": 15000
+  },
+  "details": [
+    {
+      "id": "D01",
+      "topic": "L\u0027histoire d\u0027Internet",
+      "planError": "plan: unexpected property \u0027museum_plan\u0027.; title is required.; summary is required.; Expected exactly 4 rooms, received 0.",
+      "rooms": []
+    },
+    {
+      "id": "D02",
+      "topic": "La r\u00E9volution de l\u0027imprimerie et la diffusion du savoir",
+      "planError": "plan: unexpected property \u0027museum_plan\u0027.; title is required.; summary is required.; Expected exactly 4 rooms, received 0.",
+      "rooms": []
+    },
+    {
+      "id": "D03",
+      "topic": "La biblioth\u00E8que d\u0027Alexandrie et le savoir antique",
+      "planError": "plan: unexpected property \u0027museum_plan\u0027.; title is required.; summary is required.; Expected exactly 3 rooms, received 0.",
+      "rooms": []
+    }
+  ]
+}

@@ -30,7 +30,7 @@ public sealed class MnemosphereWebFactory : WebApplicationFactory<Program>, IDis
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<DbContextOptions<AppDbContext>>();
-            services.AddDbContext<AppDbContext>(opts => opts.UseSqlite($"Data Source={_dbPath}"));
+            services.AddDbContext<AppDbContext>(opts => opts.UseSqlite($"Data Source={_dbPath}", o => o.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
 
             services.PostConfigure<AiOptions>(opts =>
             {

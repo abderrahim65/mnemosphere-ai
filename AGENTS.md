@@ -23,7 +23,7 @@ Spec: api_nvidia.txt
   "exhibits": [
     { "type": "text", "title": "string", "text": "string" },
     { "type": "image", "title": "string", "text": "string", "assetId": "string" },
-    { "type": "timeline", "title": "string", "events": [{ "date": "string", "label": "string" }] },
+    { "type": "timeline", "title": "string", "text": "string" },
     { "type": "floating", "title": "string", "text": "string", "assetId": "string" }
   ]
 }

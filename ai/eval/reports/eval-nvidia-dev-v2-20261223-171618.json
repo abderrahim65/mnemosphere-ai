@@ -1,0 +1,50 @@
+{
+  "generatedAtUtc": "2026-12-23T17:16:18.1489017Z",
+  "mode": "nvidia",
+  "split": "dev",
+  "promptVersion": "v2",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "topicsEvaluated": 1,
+  "roomsEvaluated": 4,
+  "firstTryValidPct": 75,
+  "afterRetryValidPct": 100,
+  "medianFirstRoomLatencyMs": 8565.2,
+  "targets": {
+    "firstTryValidPct": 90,
+    "afterRetryValidPct": 98,
+    "medianFirstRoomLatencyMs": 15000
+  },
+  "details": [
+    {
+      "id": "D01",
+      "topic": "L\u0027histoire d\u0027Internet",
+      "planError": null,
+      "rooms": [
+        {
+          "order": 1,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 2,
+          "validFirstTry": false,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 3,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        },
+        {
+          "order": 4,
+          "validFirstTry": true,
+          "validAfterRetry": true,
+          "errors": []
+        }
+      ]
+    }
+  ]
+}

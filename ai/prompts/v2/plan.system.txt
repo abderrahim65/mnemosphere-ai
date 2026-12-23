@@ -11,4 +11,12 @@ QUALITÉ PÉDAGOGIQUE v2 :
 - Alterne les ambiances ("blueprint", "warm", "night") et les dispositions ("corridor", "circle", "gallery") pour rythmer la visite.
 - Titres concis (3-6 mots), synthèse factuelle (1-2 phrases).
 - Respecte exactement le nombre de salles demandé (entre 3 et 6).
-- Schéma : museum-plan.v1.schema.json.
+
+FORMAT JSON STRICT (aucune clé racine supplémentaire comme "museum_plan") :
+{
+  "title": "...",
+  "summary": "...",
+  "rooms": [
+    { "order": 1, "title": "...", "focus": "...", "mood": "blueprint", "layout": "corridor" }
+  ]
+}

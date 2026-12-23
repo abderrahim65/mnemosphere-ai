@@ -166,3 +166,8 @@ sequenceDiagram
   Q->>DB: Museum.Status = Completed, ferme GenerationRun
   Q->>Hub: GenerationStatus(Completed)
 ```
+
+## 5. Décision d'architecture IA : `HttpClient` vs `Microsoft.Extensions.AI`
+Le cahier des charges (§8) mentionne `Microsoft.Extensions.AI` avec le client OpenAI. L'implémentation actuelle utilise un `HttpClient` typé (`RoutedAiCompletionClient`) ciblant l'endpoint compatible OpenAI de `build.nvidia.com` (`/v1/chat/completions`) pour deux raisons techniques vérifiées en réel :
+- Les modèles Nemotron 3.5 actifs (`nvidia/nemotron-3.5-super-vl-120b-a12b`, `nvidia/nemotron-3.5-lightning-30b-a3b`) exigent le paramètre spécifique NVIDIA `chat_template_kwargs: { "enable_thinking": false }` afin d'émettre du JSON directement dans `message.content` plutôt que dans `reasoning_content`.
+- Aucune dépendance externe hors cache NuGet local n'est ajoutée, et la gestion des codes HTTP `429` (`Retry-After`), du repli modèle (`FallbackModel`) et de la validation stricte (`MuseumJsonValidator`) reste entièrement maîtrisée côté serveur.

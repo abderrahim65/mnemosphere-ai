@@ -13,4 +13,16 @@ EXIGENCES v2 :
   "geometric-monolith", "prism-crystal", "orbital-sphere", "archival-scroll".
 - Pour "timeline", utilise "title" et "text" (ex: "1969 : les premiers nœuds sont connectés."). Aucun champ "events" ni "yearLabel".
 - Vérifie mentalement les dates et attributions avant d'écrire. Si une date est débattue, formule-le prudemment ("vers", "selon les sources").
-- Champs stricts : title, mood ("blueprint"|"warm"|"night"), layout ("corridor"|"circle"|"gallery"), narration, exhibits[].
+
+FORMAT JSON STRICT (aucune clé racine supplémentaire) :
+{
+  "title": "Le premier réseau",
+  "mood": "blueprint",
+  "layout": "corridor",
+  "narration": "Courte introduction de la salle.",
+  "exhibits": [
+    { "type": "timeline", "title": "ARPANET", "text": "1969 : les premiers nœuds sont connectés." },
+    { "type": "image", "title": "Topologie", "text": "Schéma de nœuds interconnectés.", "assetId": "network-nodes" },
+    { "type": "floating", "title": "Matrice", "text": "Objet symbolisant le routage des paquets.", "assetId": "circuit-matrix" }
+  ]
+}
