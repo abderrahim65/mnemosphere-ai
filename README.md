@@ -5,7 +5,7 @@ Application web MVP (F01–F12) qui transforme un sujet en français en musée 3
 ## Stack
 - **Frontend (`/frontend`)** : React, TypeScript, Vite, React Three Fiber, drei, GSAP ScrollTrigger, Lenis, SignalR client
 - **Backend (`/backend/Mnemosphere.Api`)** : ASP.NET Core (.NET 10), ASP.NET Core Identity, SignalR, EF Core (`Npgsql` pour PostgreSQL + repli `SQLite` en développement hors-ligne)
-- **IA** : Appels serveur uniquement vers `build.nvidia.com` (API compatible OpenAI) avec clé dans `.NET user-secrets` et modèles vérifiés (`nvidia/nemotron-3.5-super-vl-120b-a12b`, repli `nvidia/nemotron-3.5-lightning-30b-a3b`).
+- **IA** : Appels serveur uniquement vers `build.nvidia.com` (API compatible OpenAI) avec clé dans `.NET user-secrets` et modèles vérifiés (`nvidia/nemotron-3.5-lightning-30b-a3b`, repli `nvidia/nemotron-3.5-super-vl-120b-a12b`).
 - **Tests** : xUnit (`/backend/Mnemosphere.Tests`), Vitest (`/frontend`), configuration Playwright (`/frontend/playwright.config.ts`).
 
 ## Configuration locale des secrets (ne jamais commiter de clé)

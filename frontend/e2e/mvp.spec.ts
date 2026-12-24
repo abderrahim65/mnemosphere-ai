@@ -38,7 +38,16 @@ test.describe('Mnemosphere MVP E2E', () => {
     await expect(page.getByRole('alert')).toBeVisible();
   });
 
-  test('student full flow: login, generate with progressive display, guide, feedback, library delete (F01-F04, F07, F08, F11, R02)', async ({ page }) => {
+  test('student full flow: login, generate with SignalR streaming, guide, feedback, library delete (F01-F04, F07, F08, F11, R02)', async ({ page }) => {
+    const signalrFrames: string[] = [];
+    page.on('websocket', (ws) => {
+      if (ws.url().includes('/hubs/generation')) {
+        ws.on('framereceived', (ev) => {
+          if (typeof ev.payload === 'string') signalrFrames.push(ev.payload);
+        });
+      }
+    });
+
     await page.goto('/auth');
     await page.getByLabel(/Adresse e-mail/i).fill('etudiant@mnemosphere.local');
     await page.getByLabel(/Mot de passe/i).fill('Etudiant!Mnemo2026');
@@ -53,9 +62,10 @@ test.describe('Mnemosphere MVP E2E', () => {
     await page.getByLabel(/Nombre de salles/i).selectOption('3');
     await page.getByRole('button', { name: /Lancer la génération/i }).click();
 
-    // Progressive room cards appear (via SignalR or polling fallback)
+    // Progressive room cards appear and SignalR frames arrive (F04 / R02)
     await expect(page.getByText(/3 objets validés|objets validés/i).first()).toBeVisible({ timeout: 25000 });
     await expect(page.getByText(/Prêt/i).first()).toBeVisible({ timeout: 25000 });
+    expect(signalrFrames.some((f) => f.includes('RoomGenerated') || f.includes('GenerationStatus'))).toBe(true);
 
     // Open museum viewer and switch to 2D reading mode to test guide drawer + feedback deterministically
     await page.getByRole('link', { name: /Ouvrir la visite/i }).click();

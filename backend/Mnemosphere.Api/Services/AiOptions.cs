@@ -8,12 +8,12 @@ public sealed class AiOptions
     public string Provider { get; set; } = "Demo";
     public string BaseUrl { get; set; } = "https://integrate.api.nvidia.com/v1";
     public string? ApiKey { get; set; }
-    public string Model { get; set; } = "nvidia/nemotron-3.5-super-vl-120b-a12b";
-    public string FallbackModel { get; set; } = "nvidia/nemotron-3.5-lightning-30b-a3b";
+    public string Model { get; set; } = "nvidia/nemotron-3.5-lightning-30b-a3b";
+    public string FallbackModel { get; set; } = "nvidia/nemotron-3.5-super-vl-120b-a12b";
     public List<string> AvailableModels { get; set; } =
     [
-        "nvidia/nemotron-3.5-super-vl-120b-a12b",
-        "nvidia/nemotron-3.5-lightning-30b-a3b"
+        "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b"
     ];
     public string ActivePromptVersion { get; set; } = "v1";
     public string SchemaVersion { get; set; } = "v1";

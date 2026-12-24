@@ -4,7 +4,12 @@
   "title": "Mnemosphere Museum Room v1 (Cahier des charges)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["title", "mood", "layout", "exhibits"],
+  "required": [
+    "title",
+    "mood",
+    "layout",
+    "exhibits"
+  ],
   "properties": {
     "title": {
       "type": "string",
@@ -13,14 +18,25 @@
     },
     "mood": {
       "type": "string",
-      "enum": ["blueprint", "warm", "night"]
+      "enum": [
+        "blueprint",
+        "warm",
+        "night"
+      ]
     },
     "layout": {
       "type": "string",
-      "enum": ["corridor", "circle", "gallery"]
+      "enum": [
+        "corridor",
+        "circle",
+        "gallery"
+      ]
     },
     "narration": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "maxLength": 600
     },
     "exhibits": {
@@ -30,11 +46,20 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["type", "title", "text"],
+        "required": [
+          "type",
+          "title",
+          "text"
+        ],
         "properties": {
           "type": {
             "type": "string",
-            "enum": ["text", "image", "timeline", "floating"]
+            "enum": [
+              "text",
+              "image",
+              "timeline",
+              "floating"
+            ]
           },
           "title": {
             "type": "string",
@@ -47,7 +72,10 @@
             "maxLength": 700
           },
           "assetId": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "enum": [
               null,
               "network-nodes",
