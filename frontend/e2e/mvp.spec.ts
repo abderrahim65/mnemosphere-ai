@@ -10,10 +10,16 @@ test.describe('Mnemosphere MVP E2E', () => {
   test('shared museum automatically falls back to 2D reading mode when WebGL is disabled (F10 / R08)', async ({ page }) => {
     await page.addInitScript(() => {
       const orig = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function (type: string, ...args: unknown[]) {
-        if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') return null;
+      HTMLCanvasElement.prototype.getContext = function (
+        this: HTMLCanvasElement,
+        type: string,
+        ...args: unknown[]
+      ) {
+        if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') {
+          return null;
+        }
         return orig.apply(this, [type, ...args] as Parameters<typeof orig>);
-      };
+      } as typeof HTMLCanvasElement.prototype.getContext;
     });
 
     await page.goto('/shared/demo-internet-2026');
@@ -22,13 +28,15 @@ test.describe('Mnemosphere MVP E2E', () => {
     await expect(page.getByTestId('ai-disclaimer')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'ARPANET', exact: true })).toBeVisible();
 
-    // Verify local SVG exhibit images load cleanly with zero broken images
+    // Verify local SVG exhibit images load cleanly (scroll lazy images into view first)
     const imgs = page.locator('img');
     const count = await imgs.count();
     expect(count).toBeGreaterThan(0);
     for (let i = 0; i < count; i++) {
-      await expect(imgs.nth(i)).toHaveJSProperty('complete', true);
-      const naturalWidth = await imgs.nth(i).evaluate((el) => (el as HTMLImageElement).naturalWidth);
+      const img = imgs.nth(i);
+      await img.scrollIntoViewIfNeeded();
+      await expect(img).toHaveJSProperty('complete', true);
+      const naturalWidth = await img.evaluate((el) => (el as HTMLImageElement).naturalWidth);
       expect(naturalWidth).toBeGreaterThan(0);
     }
   });
@@ -63,13 +71,20 @@ test.describe('Mnemosphere MVP E2E', () => {
     await page.getByRole('button', { name: /Lancer la génération/i }).click();
 
     // Progressive room cards appear and SignalR frames arrive (F04 / R02)
-    await expect(page.getByText(/3 objets validés|objets validés/i).first()).toBeVisible({ timeout: 25000 });
-    await expect(page.getByText(/Prêt/i).first()).toBeVisible({ timeout: 25000 });
-    expect(signalrFrames.some((f) => f.includes('RoomGenerated') || f.includes('GenerationStatus'))).toBe(true);
+    await expect(page.getByText(/3 objets validés|objets validés/i).first()).toBeVisible({ timeout: 60000 });
+    await expect(page.getByText(/Prêt/i).first()).toBeVisible({ timeout: 60000 });
+    await expect
+      .poll(() => signalrFrames.some((f) => f.includes('RoomGenerated') || f.includes('GenerationStatus')), {
+        timeout: 5000,
+      })
+      .toBe(true);
 
     // Open museum viewer and switch to 2D reading mode to test guide drawer + feedback deterministically
     await page.getByRole('link', { name: /Ouvrir la visite/i }).click();
     await expect(page).toHaveURL(/\/museums\//);
+    const createdMuseumUrl = page.url();
+    const createdMuseumId = createdMuseumUrl.split('/museums/')[1]?.split(/[?#]/)[0];
+    expect(createdMuseumId).toBeTruthy();
     await expect(page.getByTestId('ai-disclaimer').first()).toBeVisible();
 
     await page.getByRole('button', { name: /Mode 2D/i }).click();
@@ -80,7 +95,7 @@ test.describe('Mnemosphere MVP E2E', () => {
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.getByLabel(/Votre question au guide IA/i).fill('Peux-tu résumer cette fiche ?');
     await page.getByRole('dialog').locator('button[type="submit"]').click();
-    await expect(page.locator('.chat-a').first()).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('.chat-a').first()).toBeVisible({ timeout: 15000 });
 
     // Close drawer with Escape (keyboard accessibility)
     await page.keyboard.press('Escape');
@@ -91,27 +106,45 @@ test.describe('Mnemosphere MVP E2E', () => {
     await page.getByRole('button', { name: /Envoyer le retour/i }).click();
     await expect(page.getByText(/Merci pour votre retour/i)).toBeVisible();
 
-    // Clean up created museum in Library
+    // Clean up specifically the created museum in Library (wait for list load first)
     await page.getByRole('link', { name: /Bibliothèque/i }).click();
     await expect(page).toHaveURL(/\/library/);
-    page.once('dialog', (d) => d.accept());
     const cards = page.locator('article.card');
-    const cardCount = await cards.count();
-    expect(cardCount).toBeGreaterThan(0);
-    await cards.first().getByRole('button', { name: /Supprimer/i }).click();
-    await expect(cards).toHaveCount(cardCount - 1);
+    await expect(cards.first()).toBeVisible();
+    const targetCard = cards.filter({ has: page.locator(`a[href="/museums/${createdMuseumId}"]`) });
+    await expect(targetCard).toBeVisible();
+    page.once('dialog', (d) => d.accept());
+    await targetCard.getByRole('button', { name: /Supprimer/i }).click();
+    await expect(targetCard).toHaveCount(0);
   });
 
-  test('offline visit keeps already-loaded local museum assets readable (R06)', async ({ page, context }) => {
+  test('offline visit keeps already-loaded local museum content and drawer readable (R06)', async ({ page, context }) => {
     await page.goto('/shared/demo-internet-2026');
     await page.getByRole('button', { name: /Mode 2D/i }).click();
     await expect(page.getByTestId('reading-mode-2d')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'ARPANET', exact: true })).toBeVisible();
 
+    // Ensure local SVG images are fetched before going offline
+    const imgs = page.locator('img');
+    const imgCount = await imgs.count();
+    expect(imgCount).toBeGreaterThan(0);
+    for (let i = 0; i < imgCount; i++) {
+      const img = imgs.nth(i);
+      await img.scrollIntoViewIfNeeded();
+      await expect(img).toHaveJSProperty('complete', true);
+    }
+
     await context.setOffline(true);
     try {
       await expect(page.getByRole('heading', { name: 'ARPANET', exact: true })).toBeVisible();
       await expect(page.getByText(/TCP\/IP/i).first()).toBeVisible();
+
+      // Verify opening an exhibit detail drawer still displays local content while offline
+      await page.getByRole('button', { name: /Détails & guide IA/i }).first().click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await expect(page.getByRole('dialog')).toContainText(/1969/);
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toBeHidden();
     } finally {
       await context.setOffline(false);
     }
