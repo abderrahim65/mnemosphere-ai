@@ -32,14 +32,15 @@ Audit mis à jour par rapport à `docs/Mnemosphere-Cahier-des-charges.pdf` (v1.0
 - **Modèle par défaut** : `nvidia/nemotron-3.5-lightning-30b-a3b` (repli `nvidia/nemotron-3.5-super-vl-120b-a12b`).
 - **Migrations PostgreSQL 18 vérifiées** (`InitialCreate` + `RemoveLegacyYearLabel`, 16 tables).
 - **R11 sauvegarde & restauration vérifiées** (`backup-db.sh` / `restore-db.sh`).
-- **Durcissement** : rate limiting, reprise au redémarrage, check catalogue NVIDIA non bloquant, `SplitQuery` (0 warning `Query[20504]`).
-- **Tests xUnit (`Mnemosphere.Tests`)** : **16/16 réussis** (`2 s`, incluant anti-répétition/longueur min `v3` et `GenerationHubAuthTests`).
+- **Durcissement** : rate limiting, reprise au redémarrage, check catalogue NVIDIA non bloquant, `SplitQuery` (0 warning `Query[20504]`), `/api/health` retourne désormais `ActiveModel` et `ActivePromptVersion` depuis la DB, `usedAssetIds` suivi uniquement sur `image`/`floating`, retry feedback porté à 600 car.
+- **Tests xUnit (`Mnemosphere.Tests`)** : **17/17 réussis** (`2 s`, incluant anti-répétition/longueur min `v3`, `CrossRoomMemory_PassesDejaCouvertAndOnlyTracksVisualAssets` et `GenerationHubAuthTests`).
 
 ### Frontend (React + TypeScript + Vite) & E2E
-- **Build (`tsc -b && vite build`)** : réussi (`3,03 s`, bundle initial **283,07 kB / 84,37 kB gzip**, chunk 3D lazy **979,38 kB / 276,64 kB gzip**).
+- **Build (`tsc -b && vite build`)** : réussi (`2,35 s`, bundle initial **283,44 kB / 84,47 kB gzip**, chunk 3D lazy **979,38 kB / 276,64 kB gzip**).
 - **Vitest + RTL** : **2 fichiers, 5/5 réussis**.
-- **TypeScript strict E2E** (`frontend/e2e/tsconfig.json`) : **0 erreur**.
-- **Playwright Chromium E2E** (`frontend/e2e/mvp.spec.ts`) : **6/6 réussis** (dernière exécution vérifiée à `214d2a4`, incluant trames WebSocket SignalR, fallback WebGL off → 2D, lien révoqué, offline, admin `Pilotage IA`).
+- **TypeScript strict (`npm run typecheck`)** : `tsconfig.json` + `e2e/tsconfig.json` → **0 erreur**.
+- **Playwright Chromium E2E** (`frontend/e2e/mvp.spec.ts`) : **6/6 réussis (7,9 s)** sur le code courant (trames WebSocket SignalR, fallback WebGL off → 2D, lien révoqué, offline, admin `Pilotage IA`).
+- **Viewer (`MuseumViewerPage.tsx`)** : réinitialise `activeRoomIndex` et le tiroir `GuideDrawer` lors du changement de musée, et rafraîchit automatiquement après `Reprendre`.
 
 ### Documentation (§16)
 - `AGENTS.md`, `README.md`, `THIRD_PARTY_NOTICES.md`, `docs/API.md`, `docs/ARCHITECTURE.md`, `docs/USER_MANUAL.md`, `docs/RECETTE.md` (**R01–R11 PASS**), `docs/EVALUATION_REPORT.md`, `docs/PRESENTATION_PLAN.md`, `docs/slides.html`.

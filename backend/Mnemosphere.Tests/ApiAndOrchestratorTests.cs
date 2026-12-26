@@ -291,4 +291,75 @@ public sealed class ApiAndOrchestratorTests
         Assert.Equal(3, finished.Rooms.Count);
         Assert.Contains(finished.Rooms, r => r.Id == room1Id);
     }
+
+    [Fact]
+    public async Task CrossRoomMemory_PassesDejaCouvertAndOnlyTracksVisualAssets()
+    {
+        var capturedRoomPrompts = new List<string>();
+        var fakeAi = new ScriptedAiClient((req, _) =>
+        {
+            if (req.OperationKind == "plan")
+                return Task.FromResult(DemoAiGenerator.Generate(req));
+
+            capturedRoomPrompts.Add(req.UserPrompt);
+            if (req.RoomOrder == 1)
+            {
+                // Include an extraneous assetId on timeline to verify it is NOT saved or marked used
+                return Task.FromResult("""
+                    {
+                      "title": "Première salle",
+                      "mood": "blueprint",
+                      "layout": "corridor",
+                      "narration": "Introduction détaillée de la première salle de test pour vérifier la mémoire inter-salles.",
+                      "exhibits": [
+                        {
+                          "type": "timeline",
+                          "title": "Repère Initial Unique",
+                          "text": "1969 : événement fondateur détaillé avec suffisamment de caractères pour satisfaire le validateur v3.",
+                          "assetId": "stellar-atlas"
+                        },
+                        {
+                          "type": "image",
+                          "title": "Planche Réseau Unique",
+                          "text": "Cette illustration symbolique locale explique la structure maillée et redondante du réseau étudié.",
+                          "assetId": "network-nodes"
+                        }
+                      ]
+                    }
+                    """);
+            }
+            return Task.FromResult(DemoAiGenerator.Generate(req));
+        });
+
+        using var factory = new MnemosphereWebFactory { OverrideAiClient = fakeAi };
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<GenerationOrchestrator>();
+        var owner = await db.Users.FirstAsync();
+
+        var museum = new Museum
+        {
+            OwnerId = owner.Id,
+            Topic = "Sujet mémoire inter-salles",
+            TargetRoomCount = 3,
+            IdempotencyKey = "mem-check-1",
+            Status = MuseumStatus.Queued
+        };
+        db.Museums.Add(museum);
+        await db.SaveChangesAsync();
+
+        await orchestrator.ProcessJobAsync(new GenerationJob(museum.Id), CancellationToken.None);
+
+        Assert.True(capturedRoomPrompts.Count >= 2);
+        var room2Prompt = capturedRoomPrompts[1];
+        Assert.Contains("<deja_couvert>", room2Prompt);
+        Assert.Contains("Repère Initial Unique", room2Prompt);
+        Assert.Contains("Planche Réseau Unique", room2Prompt);
+        Assert.Contains("network-nodes", room2Prompt);
+        // Ensure non-visual timeline assetId wasn't marked as already used
+        Assert.DoesNotContain("assetId déjà utilisés (à éviter) : network-nodes, stellar-atlas", room2Prompt);
+
+        var room1Timeline = await db.Exhibits.AsNoTracking().FirstAsync(e => e.Title == "Repère Initial Unique");
+        Assert.Null(room1Timeline.AssetRef);
+    }
 }

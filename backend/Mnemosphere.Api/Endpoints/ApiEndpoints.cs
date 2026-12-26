@@ -18,15 +18,24 @@ public static class ApiEndpoints
         var api = app.MapGroup("/api");
 
         // Health & public catalog
-        api.MapGet("/health", (IOptions<AiOptions> aiOpts, AppDbContext db) => Results.Ok(new
+        api.MapGet("/health", async (IOptions<AiOptions> aiOpts, AppDbContext db) =>
         {
-            status = "ok",
-            timestamp = DateTimeOffset.UtcNow,
-            providerMode = aiOpts.Value.IsLiveConfigured ? "Nvidia" : "Demo",
-            liveApiConfigured = aiOpts.Value.IsLiveConfigured,
-            databaseProvider = db.Database.ProviderName,
-            model = aiOpts.Value.Model
-        }));
+            var cfg = await db.AiConfigurations.AsNoTracking()
+                .Where(c => c.Id == 1)
+                .Select(c => new { c.ActiveModel, c.ActivePromptVersion })
+                .FirstOrDefaultAsync();
+
+            return Results.Ok(new
+            {
+                status = "ok",
+                timestamp = DateTimeOffset.UtcNow,
+                providerMode = aiOpts.Value.IsLiveConfigured ? "Nvidia" : "Demo",
+                liveApiConfigured = aiOpts.Value.IsLiveConfigured,
+                databaseProvider = db.Database.ProviderName,
+                model = cfg?.ActiveModel ?? aiOpts.Value.Model,
+                promptVersion = cfg?.ActivePromptVersion ?? aiOpts.Value.ActivePromptVersion
+            });
+        });
 
         api.MapGet("/assets", () => Results.Ok(LocalAssetCatalog.Assets));
 

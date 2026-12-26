@@ -132,7 +132,10 @@ public sealed class GenerationOrchestrator(
                 museum.Rooms.SelectMany(r => r.Exhibits).Select(e => e.Title.Trim()),
                 StringComparer.OrdinalIgnoreCase);
             var usedAssetIds = new HashSet<string>(
-                museum.Rooms.SelectMany(r => r.Exhibits).Where(e => !string.IsNullOrWhiteSpace(e.AssetRef)).Select(e => e.AssetRef!),
+                museum.Rooms
+                    .SelectMany(r => r.Exhibits)
+                    .Where(e => (e.Type is "image" or "floating") && !string.IsNullOrWhiteSpace(e.AssetRef))
+                    .Select(e => e.AssetRef!),
                 StringComparer.OrdinalIgnoreCase);
             var coveredRoomSummaries = museum.Rooms
                 .OrderBy(r => r.OrderIndex)
@@ -209,7 +212,7 @@ public sealed class GenerationOrchestrator(
                         Type = ex.Type,
                         Title = ex.Title.Trim(),
                         Text = ex.Text.Trim(),
-                        AssetRef = ex.AssetId
+                        AssetRef = ex.Type is "image" or "floating" ? ex.AssetId : null
                     }).ToList()
                 };
 
@@ -224,7 +227,7 @@ public sealed class GenerationOrchestrator(
                 foreach (var ex in roomEntity.Exhibits)
                 {
                     usedExhibitTitles.Add(ex.Title);
-                    if (!string.IsNullOrWhiteSpace(ex.AssetRef))
+                    if ((ex.Type is "image" or "floating") && !string.IsNullOrWhiteSpace(ex.AssetRef))
                         usedAssetIds.Add(ex.AssetRef);
                 }
                 coveredRoomSummaries.Add($"Salle {roomEntity.OrderIndex} « {roomEntity.Title} » : {string.Join(", ", roomEntity.Exhibits.Select(e => e.Title))}");
@@ -322,7 +325,7 @@ public sealed class GenerationOrchestrator(
         {
             var promptToSend = attempt == 0 || string.IsNullOrWhiteSpace(lastError)
                 ? userPrompt
-                : $"{userPrompt}\nErreurs de validation précédentes : {PromptSafety.SanitizeDataField(lastError, 300)}";
+                : $"{userPrompt}\nErreurs de validation précédentes : {PromptSafety.SanitizeDataField(lastError, 600)}";
 
             var selectedModel = attempt == 0 ? model : (string.IsNullOrWhiteSpace(fallbackModel) ? model : fallbackModel);
             if (attempt == 1)

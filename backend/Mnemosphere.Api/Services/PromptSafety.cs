@@ -51,7 +51,7 @@ public static partial class PromptSafety
         }
         basePrompt += "\nRéponds uniquement en JSON.";
         if (!string.IsNullOrWhiteSpace(validationFeedback))
-            basePrompt += $"\nCorrige impérativement ces erreurs de schéma : {SanitizeDataField(validationFeedback, 450)}";
+            basePrompt += $"\nCorrige impérativement ces erreurs de schéma : {SanitizeDataField(validationFeedback, 650)}";
         return basePrompt;
     }
 

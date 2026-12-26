@@ -58,8 +58,29 @@ export function MuseumViewerPage({ sharedToken }: MuseumViewerPageProps) {
   };
 
   useEffect(() => {
+    setActiveRoomIndex(0);
+    setSelected(null);
     void load();
   }, [activeToken, museumId]);
+
+  useEffect(() => {
+    if (!museum || (museum.status !== 'Queued' && museum.status !== 'Generating')) return;
+    let cancelled = false;
+    const timer = window.setInterval(async () => {
+      try {
+        const latest = activeToken
+          ? await api.getSharedMuseum(activeToken)
+          : await api.getMuseum(museum.id);
+        if (!cancelled) setMuseum(latest);
+      } catch {
+        // keep polling silently on transient errors
+      }
+    }, 2000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [museum?.id, museum?.status, activeToken]);
 
   const isOwnerOrAdmin = Boolean(
     user && museum && (museum.ownerId === user.id || user.roles.includes('Admin'))
@@ -105,7 +126,7 @@ export function MuseumViewerPage({ sharedToken }: MuseumViewerPageProps) {
     setError(null);
     try {
       await api.resumeMuseum(museum.id);
-      await load();
+      setMuseum((prev) => (prev ? { ...prev, status: 'Queued', lastErrorMessage: null } : prev));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Impossible de reprendre la génération.');
     }
