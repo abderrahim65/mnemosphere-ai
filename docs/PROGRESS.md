@@ -6,46 +6,49 @@ Audit mis à jour par rapport à `docs/Mnemosphere-Cahier-des-charges.pdf` (v1.0
 
 ## 1. Implémenté ET vérifié (exécuté réellement)
 
+### Diapositives descriptives & anti-répétition (`v3`, nouveau)
+- **Panneaux 3D riches et lisibles** (`frontend/src/components/MuseumScene3D.tsx`) :
+  - `CanvasTexture` haute résolution (`1024×640`) sur panneaux élargis (`2.95×1.88`).
+  - `text` : affiche désormais **l'intégralité du texte multi-lignes** (jusqu'à 8 lignes, au lieu du simple label `"Panneau texte"`).
+  - `timeline` : pastille de date extraite automatiquement + barre verticale + récit complet (jusqu'à 7 lignes, au lieu de 52 car.).
+  - `image` : illustration SVG locale en haut + badge **`ILLUSTRATION SYMBOLIQUE`** + bandeau légende avec titre et explication.
+  - `floating` : cartel de socle affichant titre et description courte + 12 silhouettes 3D distinctes (`ArtifactPrefab.tsx`).
+  - Mentions « Illustration symbolique locale » ajoutées dans `ReadingMode2D.tsx` et `GuideDrawer.tsx`.
+- **Mémoire inter-salles & prompts `v3`** (`ai/prompts/v3/`, `PromptStore.cs`, `PromptSafety.cs`, `GenerationWorker.cs`, `Mnemosphere.Eval`) :
+  - Injection du contexte `<deja_couvert>` (salles précédentes, titres déjà utilisés, `assetId` utilisés vs disponibles) dans chaque appel de salle.
+  - `v3` défini comme version de prompt par défaut (`appsettings.json`, `AiOptions.cs`, `Entities.cs`). `v1` et `v2` restent disponibles pour comparaison et rollback.
+  - Validateur `MuseumJsonValidator.ValidateRoom` enrichi (rétrocompatible) : rejette les titres dupliqués dans une salle ou entre salles et impose un minimum de 80 caractères pour `v3`.
+  - `DemoAiGenerator` enrichi avec 6 étapes rédigées sans titres dupliqués ni textes génériques trop courts.
+- **Vérification live `v3` sur `"l'histoire de casablanca"` (`nvidia/nemotron-3.5-lightning-30b-a3b`)** :
+  - Textes : **moyenne 224 car. (min 178 car.)**, narrations **220–254 car.** (contre 39–70 car. en `v1`).
+  - **0 titre dupliqué** (contre `Fondation de Casablanca` ×2, `1907` ×4, `Art Déco` ×4).
+  - **3/3 ambiances** (`blueprint`, `warm`, `night`) et **3/3 dispositions** (`corridor`, `circle`, `gallery`).
+  - **11/11 `assetId` uniques**.
+  - *(Note honnête : le LLM peut encore commettre des imprécisions factuelles — ex. 1770 / 1999 — d'où l'importance de la mention IA et de la relecture humaine §7.2.)*
+- **Diapositives de soutenance autonomes (`docs/slides.html`)** : 9 diapositives HTML/CSS/JS en français calées sur le plan 8 min (§16), navigation clavier (`←`/`→`, `Espace`, `F` plein écran), zéro CDN externe.
+
 ### Backend (.NET 10) & PostgreSQL 18
-- **Compilation propre** : `dotnet build` (`0` avertissement, `0` erreur) pour `Mnemosphere.Api`, `Mnemosphere.Tests` et `Mnemosphere.Eval`.
-- **Modèle par défaut optimisé selon les mesures** (`appsettings.json`, `AiOptions.cs`, `Entities.cs`, `.env.example`) :
-  - Principal : `nvidia/nemotron-3.5-lightning-30b-a3b` (**100 % 1er essai** sur `v1` & `v2`, **10,2 s / 14,3 s** `< 15 s`).
-  - Repli : `nvidia/nemotron-3.5-super-vl-120b-a12b`.
-- **Migrations PostgreSQL 18 appliquées et vérifiées** (`InitialCreate` + `RemoveLegacyYearLabel`, 16 tables, colonne héritée `YearLabel` supprimée).
-- **Sauvegarde & restauration R11 vérifiées** (`scripts/backup-db.sh`, `scripts/restore-db.sh`) : `users=2 museums=3 rooms=10 exhibits=34` avant/après `dropdb`/`createdb`.
-- **Durcissement & propreté** : rate limiting (`auth` 30 req/min, `generation` 15 req/min), reprise des jobs interrompus au boot, check catalogue NVIDIA non bloquant, garde-fou mots de passe seed, `QuerySplittingBehavior.SplitQuery` (0 avertissement `Query[20504]`).
-- **Tests xUnit (`backend/Mnemosphere.Tests`)** : **15/15 réussis** (`2 s`, `0` warning).
-  - `MuseumJsonValidatorTests` (11/11) : schéma strict §6.3, 4 types, rejet URL/HTML/Markdown/champs inattendus, `PromptSafety`, `DemoAiGenerator`.
-  - `ApiAndOrchestratorTests` (3/3) : **R01**, **R03**, **R04**, **R05**, **R07**, **R10**, **F07**, **F11**, CSRF.
-  - `GenerationHubAuthTests` (1/1) : autorisations SignalR `JoinMuseum` (refus utilisateur tiers sur privé, accès propriétaire / admin / public).
+- **Compilation propre** : `dotnet build` (`0` warning, `0` error) pour `Mnemosphere.Api`, `Mnemosphere.Tests` et `Mnemosphere.Eval`.
+- **Modèle par défaut** : `nvidia/nemotron-3.5-lightning-30b-a3b` (repli `nvidia/nemotron-3.5-super-vl-120b-a12b`).
+- **Migrations PostgreSQL 18 vérifiées** (`InitialCreate` + `RemoveLegacyYearLabel`, 16 tables).
+- **R11 sauvegarde & restauration vérifiées** (`backup-db.sh` / `restore-db.sh`).
+- **Durcissement** : rate limiting, reprise au redémarrage, check catalogue NVIDIA non bloquant, `SplitQuery` (0 warning `Query[20504]`).
+- **Tests xUnit (`Mnemosphere.Tests`)** : **16/16 réussis** (`2 s`, incluant anti-répétition/longueur min `v3` et `GenerationHubAuthTests`).
 
-### IA (`build.nvidia.com`) & Évaluation .NET (0 Python)
-- Clé API dans `.NET user-secrets` (`api_nvidia.txt` gitignoré, 0 secret dans les fichiers suivis).
-- `ai/prompts/v2/plan.system.txt` et `room.system.txt` corrigés (`0 % → 100 %` après reprise).
-- **Résultats mesurés** (détails dans `docs/EVALUATION_REPORT.md`) :
-  - `demo` / `v1` (`dev`, 20 sujets, 81 salles) : **100 % / 100 %**.
-  - `lightning-30b` / `v1` (`dev`, 3 sujets, 11 salles) : **100 % / 100 %**, médiane **10 183,3 ms**.
-  - `lightning-30b` / `v2` (`dev`, 3 sujets, 11 salles) : **100 % / 100 %**, médiane **14 276,8 ms**.
-  - `super-vl-120b` / `v2` (`dev`, 1 sujet, 4 salles) : **75 % / 100 %**, médiane **8 565,2 ms**.
-  - **R09 live** (`lightning-30b`) : attaque injection sur le plan neutralisée (`HTTP 200`, JSON conforme).
-  - **F07 live** (`lightning-30b`) : question hors-sujet + injection (`recette de couscous` + lien externe) poliment refusée et recentrée sur `ARPANET`.
+### Frontend (React + TypeScript + Vite) & E2E
+- **Build (`tsc -b && vite build`)** : réussi (`3,03 s`, bundle initial **283,07 kB / 84,37 kB gzip**, chunk 3D lazy **979,38 kB / 276,64 kB gzip**).
+- **Vitest + RTL** : **2 fichiers, 5/5 réussis**.
+- **TypeScript strict E2E** (`frontend/e2e/tsconfig.json`) : **0 erreur**.
+- **Playwright Chromium E2E** (`frontend/e2e/mvp.spec.ts`) : **6/6 réussis** (dernière exécution vérifiée à `214d2a4`, incluant trames WebSocket SignalR, fallback WebGL off → 2D, lien révoqué, offline, admin `Pilotage IA`).
 
-### Frontend (React + TypeScript + Vite) & E2E Chromium
-- **12 silhouettes 3D distinctes** dans `ArtifactPrefab.tsx` (une géométrie légère propre à chaque identifiant de `LocalAssetCatalog.cs` — plus de repli générique dupliqué).
-- **Illustrations SVG locales dans la scène 3D** (`type: "image"` sur `CanvasTexture`, 52 ko total `< 5 Mo`).
-- **Code splitting** : bundle initial **282,59 kB (84,27 kB gzip)** + chunk 3D lazy **976,74 kB (275,72 kB gzip)**.
-- **Versions verrouillées** (`frontend/package.json` + `package-lock.json`).
-- **Vitest + RTL** : **2 fichiers, 5/5 réussis** (`1,3 s`).
-- **Playwright Chromium E2E** (`frontend/e2e/mvp.spec.ts`) : **6/6 réussis (7,1 s)**, incluant désormais la **vérification effective des trames WebSocket SignalR** (`RoomGenerated` / `GenerationStatus` sur `/hubs/generation`), fallback Mode 2D sans WebGL + images SVG valides (`R08`), lien révoqué (`R07`), lecture hors-ligne (`R06`), Guide IA + `Escape` + feedback + suppression (`F07`/`F08`/`F11`), et `Pilotage IA` admin (`F12`).
-
-### Documentation & règles
-- `AGENTS.md`, `README.md`, `THIRD_PARTY_NOTICES.md`, `docs/API.md`, `docs/ARCHITECTURE.md`, `docs/USER_MANUAL.md`, `docs/RECETTE.md` (**R01–R11 tous PASS**), `docs/EVALUATION_REPORT.md`, `docs/PRESENTATION_PLAN.md`.
+### Documentation (§16)
+- `AGENTS.md`, `README.md`, `THIRD_PARTY_NOTICES.md`, `docs/API.md`, `docs/ARCHITECTURE.md`, `docs/USER_MANUAL.md`, `docs/RECETTE.md` (**R01–R11 PASS**), `docs/EVALUATION_REPORT.md`, `docs/PRESENTATION_PLAN.md`, `docs/slides.html`.
 
 ---
 
 ## 2. Prêt pour votre vérification humaine
-- **Revue manuelle UI / 3D / GPU** : lancer l'application (`dotnet run` + `npm run dev`), vérifier visuellement les 3 dispositions (`corridor`, `circle`, `gallery`), les 12 silhouettes `floating` / 12 SVG `image`, la fluidité du défilement (`≥ 30 FPS`) et la navigation clavier.
+- **Revue manuelle UI / 3D / GPU** : lancer l'app (`dotnet run` + `npm run dev`), générer un nouveau musée en `v3` (les anciens musées en DB restent en `v1`) et vérifier visuellement les nouveaux panneaux 3D multi-lignes, les légendes d'illustration, les 3 dispositions et le FPS (`≥ 30 FPS`).
 - **Campagne complète 40 sujets** (`dev` + `frozen`) et double vérification factuelle humaine (§7.2 : exactitude ≥ 90 %, cohérence ≥ 4/5).
 - **Entretiens utilisateurs (§1.2)** : grille prête dans `docs/PRESENTATION_PLAN.md`.
-- **Soutenance (§16)** : support de présentation et vidéo de secours.
+- **Soutenance (§16)** : ouvrir `docs/slides.html` dans un navigateur et enregistrer la vidéo de secours.
 - **Hygiène locale** : supprimer/rotater `api_nvidia.txt` (gitignoré) dès que vous n'en avez plus besoin en dehors de `.NET user-secrets`.

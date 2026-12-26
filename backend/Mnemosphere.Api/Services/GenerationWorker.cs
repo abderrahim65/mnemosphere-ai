@@ -128,6 +128,18 @@ public sealed class GenerationOrchestrator(
 
             // Step 2: Generate remaining rooms one by one (keeping already validated rooms on resume!)
             var existingOrders = museum.Rooms.Select(r => r.OrderIndex).ToHashSet();
+            var usedExhibitTitles = new HashSet<string>(
+                museum.Rooms.SelectMany(r => r.Exhibits).Select(e => e.Title.Trim()),
+                StringComparer.OrdinalIgnoreCase);
+            var usedAssetIds = new HashSet<string>(
+                museum.Rooms.SelectMany(r => r.Exhibits).Where(e => !string.IsNullOrWhiteSpace(e.AssetRef)).Select(e => e.AssetRef!),
+                StringComparer.OrdinalIgnoreCase);
+            var coveredRoomSummaries = museum.Rooms
+                .OrderBy(r => r.OrderIndex)
+                .Select(r => $"Salle {r.OrderIndex} « {r.Title} » : {string.Join(", ", r.Exhibits.Select(e => e.Title))}")
+                .ToList();
+            var minTextLen = string.Equals(promptVersion, "v3", StringComparison.OrdinalIgnoreCase) ? 80 : 10;
+
             var roomSystem = promptStore.GetPrompt(promptVersion, "room");
             var delayMs = Math.Clamp(aiOptions.Value.RateLimitDelayMs, 0, 5000);
 
@@ -141,7 +153,9 @@ public sealed class GenerationOrchestrator(
 
                 run.RoomsAttempted++;
                 var roomPlanJson = JsonSerializer.Serialize(roomPlan, SerializerOptions);
-                var roomUser = PromptSafety.WrapRoomUserPrompt(museum.Topic, roomPlanJson);
+                var priorContext = BuildPriorRoomsContext(coveredRoomSummaries, usedAssetIds);
+                var roomUser = PromptSafety.WrapRoomUserPrompt(museum.Topic, roomPlanJson, priorRoomsContext: priorContext);
+                var titlesSnapshot = new HashSet<string>(usedExhibitTitles, StringComparer.OrdinalIgnoreCase);
 
                 var roomAttempt = await ExecuteValidatedAsync(
                     model,
@@ -152,7 +166,7 @@ public sealed class GenerationOrchestrator(
                     museum.Topic,
                     museum.TargetRoomCount,
                     roomPlan.Order,
-                    MuseumJsonValidator.ValidateRoom,
+                    raw => MuseumJsonValidator.ValidateRoom(raw, titlesSnapshot, minTextLen),
                     run,
                     ct);
 
@@ -207,6 +221,13 @@ public sealed class GenerationOrchestrator(
 
                 await db.SaveChangesAsync(ct);
                 existingOrders.Add(roomPlan.Order);
+                foreach (var ex in roomEntity.Exhibits)
+                {
+                    usedExhibitTitles.Add(ex.Title);
+                    if (!string.IsNullOrWhiteSpace(ex.AssetRef))
+                        usedAssetIds.Add(ex.AssetRef);
+                }
+                coveredRoomSummaries.Add($"Salle {roomEntity.OrderIndex} « {roomEntity.Title} » : {string.Join(", ", roomEntity.Exhibits.Select(e => e.Title))}");
 
                 var roomDto = new RoomDto(
                     roomEntity.Id,
@@ -258,6 +279,27 @@ public sealed class GenerationOrchestrator(
             logger.LogError(ex, "Museum generation failed for {MuseumId}", museum.Id);
             await FailRunAsync(museum, run, sw, "GENERATION_ERROR", "Une erreur est survenue lors de la génération. Les salles validées sont conservées.", ct);
         }
+    }
+
+    private static string? BuildPriorRoomsContext(List<string> coveredRoomSummaries, HashSet<string> usedAssetIds)
+    {
+        if (coveredRoomSummaries.Count == 0 && usedAssetIds.Count == 0)
+            return null;
+
+        var parts = new List<string>();
+        if (coveredRoomSummaries.Count > 0)
+            parts.Add($"Salles et objets déjà couverts (ne pas répéter les titres, dates pivots ou faits) : {string.Join(" | ", coveredRoomSummaries)}.");
+        if (usedAssetIds.Count > 0)
+        {
+            var available = LocalAssetCatalog.Assets
+                .Select(a => a.Id)
+                .Where(id => !usedAssetIds.Contains(id))
+                .ToList();
+            parts.Add($"assetId déjà utilisés (à éviter) : {string.Join(", ", usedAssetIds.OrderBy(x => x))}.");
+            if (available.Count > 0)
+                parts.Add($"assetId encore inutilisés (à privilégier) : {string.Join(", ", available)}.");
+        }
+        return string.Join(" ", parts);
     }
 
     private sealed record AttemptOutcome<T>(bool Success, bool ValidFirstTry, T? Value, string? Error);

@@ -65,7 +65,7 @@ public sealed class RoutedAiCompletionClient(
         {
             ["model"] = request.Model,
             ["temperature"] = request.ExpectJson ? 0.2 : 0.4,
-            ["max_tokens"] = request.ExpectJson ? 1800 : 600,
+            ["max_tokens"] = request.ExpectJson ? 2200 : 700,
             ["chat_template_kwargs"] = new Dictionary<string, object>
             {
                 ["enable_thinking"] = false
@@ -145,16 +145,16 @@ public static class DemoAiGenerator
         {
             var preset = new[]
             {
-                new PlanRoomItem(1, "Les pionniers d'ARPANET", "Des premiers réseaux commutés par paquets aux liaisons universitaires.", "blueprint", "corridor"),
-                new PlanRoomItem(2, "TCP/IP et l'architecture ouverte", "Comment des protocoles communs ont relié des réseaux hétérogènes.", "night", "circle"),
-                new PlanRoomItem(3, "La naissance du Web", "Hypertexte, navigateurs et démocratisation de l'accès à l'information.", "warm", "gallery"),
-                new PlanRoomItem(4, "L'ère mobile et mondiale", "Fibre sous-marine, chiffrement HTTPS et enjeux contemporains.", "night", "corridor"),
-                new PlanRoomItem(5, "Normes et gouvernance", "Rôle des organismes ouverts comme l'IETF et le W3C.", "warm", "circle"),
-                new PlanRoomItem(6, "Défis de sobriété et de confiance", "Durabilité des infrastructures et vérification des sources.", "blueprint", "gallery")
+                new PlanRoomItem(1, "Les pionniers d'ARPANET", "Commutation de paquets, liaisons universitaires de 1969 et premiers commutateurs IMP.", "blueprint", "corridor"),
+                new PlanRoomItem(2, "TCP/IP et l'architecture ouverte", "Adoption du protocole TCP/IP en 1983, interconnexion de réseaux hétérogènes et principe de bout en bout.", "night", "circle"),
+                new PlanRoomItem(3, "La naissance du Web", "Hypertexte, HTTP, HTML au CERN et ouverture au grand public au début des années 1990.", "warm", "gallery"),
+                new PlanRoomItem(4, "Infrastructure mondiale et HTTPS", "Câbles optiques sous-marins, démocratisation mobile et généralisation du chiffrement TLS.", "night", "corridor"),
+                new PlanRoomItem(5, "Normes et gouvernance ouverte", "Processus RFC, consensus technique à l'IETF et recommandations du W3C depuis 1994.", "warm", "circle"),
+                new PlanRoomItem(6, "Défis de sobriété et de confiance", "Impact énergétique des centres de données, archivage pérenne et vérification des sources.", "blueprint", "gallery")
             };
             var plan = new MuseumPlanPayload(
                 "L'épopée d'Internet",
-                "Un parcours progressif des premiers paquets d'ARPANET jusqu'aux infrastructures mondiales contemporaines (mode démonstration local).",
+                "Un parcours progressif en salles distinctes, des premiers paquets d'ARPANET jusqu'aux infrastructures mondiales contemporaines (mode démonstration local).",
                 preset.Take(Math.Clamp(roomCount, 3, 6)).ToList()
             );
             return JsonSerializer.Serialize(plan, SerializerOptions);
@@ -165,12 +165,12 @@ public static class DemoAiGenerator
         var layouts = LocalAssetCatalog.AllowedLayouts;
         var stages = new[]
         {
-            ("Origines et contexte", "Repères fondateurs et questions initiales autour du sujet."),
-            ("Principes essentiels", "Mécanismes clés, acteurs marquants et notions de base."),
-            ("Innovations et tournants", "Évolutions majeures qui ont transformé le domaine."),
-            ("Applications et héritage", "Impacts observables aujourd'hui et perspectives d'étude."),
-            ("Approches comparées", "Regards croisés et débats méthodologiques."),
-            ("Synthèse critique", "Limites connues, points à vérifier et pistes de révision.")
+            ("Origines et contexte", "Repères fondateurs, conditions historiques et questions initiales."),
+            ("Principes essentiels", "Mécanismes clés, notions structurantes et acteurs déterminants."),
+            ("Innovations et tournants", "Ruptures majeures qui ont transformé la discipline."),
+            ("Applications et héritage", "Impacts concrets observables aujourd'hui et diffusion."),
+            ("Approches comparées", "Regards croisés, variantes culturelles et débats d'analyse."),
+            ("Synthèse critique", "Limites connues, sources à croiser et pistes de révision.")
         };
 
         var rooms = Enumerable.Range(0, count).Select(i =>
@@ -179,7 +179,7 @@ public static class DemoAiGenerator
 
         return JsonSerializer.Serialize(new MuseumPlanPayload(
             $"Exposition : {topic}",
-            $"Parcours pédagogique en {count} salles conçu à partir du sujet saisi (mode démonstration local).",
+            $"Parcours pédagogique en {count} salles distinctes autour de « {topic} », généré localement en mode démonstration hors-ligne.",
             rooms
         ), SerializerOptions);
     }
@@ -197,24 +197,70 @@ public static class DemoAiGenerator
         var assetA = LocalAssetCatalog.Assets[(idx * 2) % LocalAssetCatalog.Assets.Count].Id;
         var assetB = LocalAssetCatalog.Assets[(idx * 2 + 1) % LocalAssetCatalog.Assets.Count].Id;
 
-        var titles = new[]
+        var stages = new (string Title, string Narration, string TextTitle, string TextBody, string TimelineTitle, string TimelineBody, string ImageTitle, string FloatingTitle)[]
         {
-            "Origines et contexte", "Principes essentiels", "Innovations et tournants",
-            "Applications et héritage", "Approches comparées", "Synthèse critique"
+            ("Origines et contexte",
+                $"Cette première salle pose le cadre historique et conceptuel de « {topic} » afin d'identifier les besoins initiaux et le contexte d'émergence.",
+                "Conditions d'émergence",
+                $"Avant la consolidation de « {topic} », plusieurs pratiques antérieures et contraintes matérielles préparent le terrain. Cette fiche met en évidence les facteurs sociaux, techniques ou géographiques qui rendent son apparition possible.",
+                "Premier repère fondateur",
+                $"Phase initiale : les premières traces documentées liées à « {topic} » marquent le passage d'initiatives isolées à une dynamique identifiable. Consultez des sources académiques pour préciser les dates exactes selon la région étudiée.",
+                "Planche des fondations",
+                "Balise des origines"),
+            ("Principes essentiels",
+                $"Cette deuxième salle détaille la logique interne de « {topic} » : ses notions de base, ses acteurs clés et les relations entre ses composantes.",
+                "Mécanismes structurants",
+                $"Comprendre « {topic} » suppose d'identifier comment ses éléments interagissent au quotidien. Cette diapositive synthétise les principes directeurs qui expliquent la stabilité et la diffusion du phénomène dans le temps.",
+                "Formalisation des règles",
+                $"Étape de structuration : à mesure que « {topic} » se développe, des méthodes communes, des normes ou des repères transmis d'une génération à l'autre viennent organiser les pratiques et faciliter leur apprentissage.",
+                "Schéma des interactions",
+                "Pivot conceptuel"),
+            ("Innovations et tournants",
+                $"Cette troisième salle examine les ruptures décisives qui ont fait évoluer « {topic} » vers de nouvelles formes et élargi sa portée.",
+                "Rupture et accélération",
+                $"Une série de transformations techniques, institutionnelles ou culturelles modifie profondément l'échelle de « {topic} ». Ces changements réduisent certaines limites anciennes tout en introduisant de nouveaux défis d'adaptation.",
+                "Tournant majeur",
+                $"Période charnière : l'adoption de nouvelles méthodes autour de « {topic} » bouleverse les équilibres établis et provoque une diffusion nettement plus rapide auprès d'un public élargi.",
+                "Cartographie des mutations",
+                "Prisme de transition"),
+            ("Applications et héritage",
+                $"Cette quatrième salle relie l'histoire de « {topic} » à ses usages contemporains et à son influence durable sur notre environnement.",
+                "Présence dans le monde actuel",
+                $"L'héritage de « {topic} » reste visible dans de nombreux domaines éducatifs, culturels ou techniques. Analyser cette continuité aide à distinguer les acquis pérennes des adaptations récentes.",
+                "Diffusion contemporaine",
+                $"Époque récente : « {topic} » continue de se transformer face aux usages numériques, aux enjeux de préservation et à la mondialisation des échanges. Ces évolutions appellent une mise à jour régulière des connaissances.",
+                "Atlas des prolongements",
+                "Monolithe d'héritage"),
+            ("Approches comparées",
+                $"Cette cinquième salle met en regard plusieurs interprétations et variantes régionales afin de nuancer l'étude de « {topic} ».",
+                "Pluralité des regards",
+                $"Un même sujet peut recevoir des éclairages distincts selon la discipline, la période ou le point de vue géographique. Comparer ces perspectives évite les simplifications excessives et enrichit l'analyse.",
+                "Débats méthodologiques",
+                $"Controverses et révisions : les chercheurs réexaminent périodiquement les récits établis autour de « {topic} » lorsque de nouvelles archives, mesures ou témoignages viennent nuancer les hypothèses antérieures.",
+                "Tableau comparatif symbolique",
+                "Écho des interprétations"),
+            ("Synthèse critique",
+                $"Cette dernière salle invite à prendre du recul sur « {topic} », en distinguant les faits établis des questions encore ouvertes.",
+                "Esprit critique et vérification",
+                $"Même lorsque les grandes lignes de « {topic} » paraissent consensuelles, les chiffres précis, attributions et causalités doivent toujours être recoupés auprès d'ouvrages de référence et de sources primaires.",
+                "Bilan du parcours",
+                $"Synthèse finale : ce parcours en mode démonstration offre une trame de révision structurée sur « {topic} ». Activez le fournisseur NVIDIA pour obtenir une rédaction historique spécifique à votre sujet.",
+                "Planche de synthèse",
+                "Mémoire du parcours")
         };
-        var title = titles[idx % titles.Length];
 
+        var s = stages[idx % stages.Length];
         var payload = new MuseumRoomPayload(
-            title,
+            s.Title,
             mood,
             layout,
             [
-                new ExhibitPayload("text", $"Repère fondamental — {title}", $"Dans l'étude de « {topic} », cette étape met en lumière les conditions qui ont rendu possible son développement."),
-                new ExhibitPayload("timeline", "Jalon chronologique", $"Étape {idx + 1} : moment charnière permettant de situer l'évolution de « {topic} » dans son contexte historique. À vérifier auprès de sources académiques."),
-                new ExhibitPayload("image", "Planche d'illustration locale", $"Schéma symbolique issu de la bibliothèque locale Mnemosphere (licence CC0-1.0) illustrant la salle « {title} ».", assetA),
-                new ExhibitPayload("floating", "Objet d'étude flottant", $"Représentation géométrique associée au thème « {topic} ». Sélectionnez cet objet pour interroger le guide IA.", assetB)
+                new ExhibitPayload("text", s.TextTitle, s.TextBody),
+                new ExhibitPayload("timeline", s.TimelineTitle, s.TimelineBody),
+                new ExhibitPayload("image", s.ImageTitle, $"Cette illustration symbolique locale ({assetA}, licence CC0-1.0) accompagne de manière métaphorique la salle « {s.Title} » pour le sujet « {topic} » (mode démonstration hors-ligne).", assetA),
+                new ExhibitPayload("floating", s.FloatingTitle, $"Cet objet géométrique préfabriqué ({assetB}) représente un point d'ancrage visuel pour réviser la salle « {s.Title} ». Sélectionnez-le pour ouvrir la fiche complète et interroger le guide IA.", assetB)
             ],
-            $"Cette salle présente la phase « {title.ToLowerInvariant()} » du parcours consacré à « {topic} »."
+            s.Narration
         );
         return JsonSerializer.Serialize(payload, SerializerOptions);
     }
@@ -225,45 +271,50 @@ public static class DemoAiGenerator
         {
             1 => new("Les pionniers d'ARPANET", "blueprint", "corridor",
                 [
-                    new("timeline", "ARPANET", "1969 : les premiers nœuds sont connectés entre UCLA et le Stanford Research Institute."),
-                    new("image", "Topologie en nœuds", "Illustration locale schématisant la transmission redondante par paquets entre plusieurs nœuds interconnectés.", "network-nodes"),
-                    new("floating", "Matrice de routage", "Objet géométrique évoquant les premiers calculateurs spécialisés (IMP) chargés d'acheminer les paquets.", "circuit-matrix"),
-                    new("text", "Commutation de paquets", "Un message est découpé en fragments indépendants acheminés par différents chemins puis réassemblés à l'arrivée.")
+                    new("timeline", "Première liaison UCLA – SRI", "1969 : le 29 octobre, l'équipe de Leonard Kleinrock à UCLA envoie le premier message vers le Stanford Research Institute via ARPANET. La connexion s'interrompt après « LO » avant d'être rétablie pour transmettre « LOGIN »."),
+                    new("image", "Topologie en nœuds redondants", "Cette illustration symbolique locale représente la commutation de paquets : chaque message est découpé en fragments indépendants capables de contourner une panne et d'être réassemblés à destination.", "network-nodes"),
+                    new("floating", "Calculateurs de routage IMP", "Cet objet géométrique évoque les Interface Message Processors (IMP), mini-ordinateurs dédiés chargés d'acheminer les paquets et d'interconnecter des machines universitaires hétérogènes.", "circuit-matrix"),
+                    new("text", "Pourquoi la commutation a tout changé", "En partageant dynamiquement la bande passante entre plusieurs utilisateurs au lieu de réserver un circuit téléphonique exclusif, la commutation de paquets réduit les coûts et fonde la résilience d'Internet.")
                 ],
                 "À la fin des années 1960, la commutation de paquets permet de relier des ordinateurs distants sans circuit téléphonique dédié."),
             2 => new("TCP/IP et l'architecture ouverte", "night", "circle",
                 [
-                    new("timeline", "Jour du drapeau TCP/IP", "1983 : ARPANET adopte officiellement TCP/IP comme protocole standard le 1er janvier."),
-                    new("floating", "Sphère d'interconnexion", "Modèle abstrait représentant l'échange de datagrammes entre réseaux autonomes.", "orbital-sphere"),
-                    new("text", "Principe de bout en bout", "Le cœur du réseau reste simple tandis que la fiabilité est principalement assurée par les machines aux extrémités.")
+                    new("timeline", "Jour du drapeau TCP/IP", "1983 : le 1er janvier, ARPANET adopte officiellement la suite TCP/IP comme protocole standard. Cette transition coordonnée rend possible l'interconnexion durable de réseaux indépendants à travers le monde."),
+                    new("floating", "Sphère d'interconnexion", "Cet objet symbolique figure le dialogue entre réseaux autonomes partageant une même grammaire logique pour échanger des datagrammes sans dépendre d'un constructeur unique.", "orbital-sphere"),
+                    new("text", "Principe de bout en bout", "Dans l'architecture TCP/IP, le cœur du réseau reste relativement simple tandis que la fiabilité, le contrôle de congestion et l'interprétation des données sont gérés principalement par les machines aux extrémités."),
+                    new("image", "Convergence des normes réseau", "Cette planche symbolique évoque l'emboîtement progressif des couches logiques qui autorisent des applications très variées à circuler sur les mêmes liaisons physiques.", "clockwork-astrolabe")
                 ],
                 "Dans les années 1970 et 1980, une pile de protocoles ouverte permet d'interconnecter des réseaux hétérogènes."),
             3 => new("La naissance du Web", "warm", "gallery",
                 [
-                    new("timeline", "Premier site web", "1989–1993 : apparition de HTTP, HTML et des URI au CERN, puis mise dans le domaine public."),
-                    new("image", "Rouleau hypertexte", "Métaphore locale de la transition entre le document linéaire et la navigation par liens hypertextes.", "archival-scroll"),
-                    new("floating", "Prisme documentaire", "Symbole de la séparation entre structure documentaire, transport réseau et affichage.", "prism-crystal")
+                    new("timeline", "Du projet CERN au domaine public", "1989–1993 : au CERN, Tim Berners-Lee formalise HTTP, HTML et les URI pour partager des documents scientifiques. En avril 1993, la mise dans le domaine public accélère l'adoption mondiale des navigateurs."),
+                    new("image", "Parchemin vers l'hypertexte", "Cette illustration symbolique traduit le passage du texte strictement linéaire à la navigation associative par liens hypertextes reliant des ressources dispersées sur la planète.", "archival-scroll"),
+                    new("floating", "Prisme documentaire", "Cet objet flottant symbolise la séparation claire entre le transport réseau (HTTP), la structure sémantique (HTML) et le rendu visuel interprété par le navigateur de l'utilisateur.", "prism-crystal"),
+                    new("text", "Internet n'est pas le Web", "Internet désigne l'infrastructure mondiale qui transporte les paquets entre machines, tandis que le Web est l'un des services applicatifs fonctionnant au-dessus de cette infrastructure, au même titre que le courriel.")
                 ],
                 "Au CERN, Tim Berners-Lee imagine un système hypertexte reposant sur Internet pour partager les documents scientifiques."),
             4 => new("Infrastructure mondiale et HTTPS", "night", "corridor",
                 [
-                    new("text", "Les câbles sous-marins", "La majorité du trafic intercontinental transite par des câbles à fibre optique posés sur les fonds marins."),
-                    new("image", "Atlas des connexions", "Planche locale illustrant l'échelle planétaire des infrastructures de télécommunication.", "stellar-atlas"),
-                    new("timeline", "Généralisation du HTTPS", "2010–2020 : le chiffrement TLS s'impose pour protéger la confidentialité et l'intégrité des échanges.")
+                    new("text", "Les câbles optiques sous-marins", "La grande majorité du trafic intercontinental transite non pas par satellite mais par des centaines de câbles à fibre optique posés sur les fonds marins, capables d'acheminer des térabits par seconde."),
+                    new("image", "Atlas planétaire des échanges", "Cette illustration symbolique met en lumière l'interdépendance géographique des continents reliés par des points d'atterrissement et des nœuds d'échange régionaux.", "stellar-atlas"),
+                    new("timeline", "Généralisation du chiffrement TLS", "2010–2020 : l'essor des autorités de certification automatisées impose progressivement HTTPS comme norme par défaut, renforçant la confidentialité et l'intégrité des échanges quotidiens."),
+                    new("floating", "Onde du signal optique", "Cet objet géométrique évoque la propagation lumineuse modulée dans les fibres optiques, qui remplace les signaux électriques sur les longues distances intercontinentales.", "acoustic-wave")
                 ],
                 "À partir des années 2000, Internet devient quotidien grâce à la fibre optique, au mobile et au chiffrement."),
-            5 => new("Normes et gouvernance", "warm", "circle",
+            5 => new("Normes et gouvernance ouverte", "warm", "circle",
                 [
-                    new("text", "RFC et consensus", "Les documents RFC décrivent les protocoles Internet selon un processus ouvert de revue par les pairs."),
-                    new("floating", "Arche des standards", "Représentation symbolique de l'interopérabilité entre matériels et logiciels variés.", "marble-arch"),
-                    new("timeline", "Création du W3C", "1994 : fondation du World Wide Web Consortium pour coordonner les recommandations du Web.")
+                    new("text", "RFC et consensus technique", "Les spécifications d'Internet sont publiées sous forme de RFC (Request for Comments) discutées publiquement par des ingénieurs. Ce mode de travail ouvert favorise l'interopérabilité entre logiciels et matériels."),
+                    new("floating", "Arche des standards communs", "Cet objet symbolique représente le pont bâti entre des acteurs concurrents qui acceptent néanmoins des règles techniques partagées pour préserver l'unité du réseau mondial.", "marble-arch"),
+                    new("timeline", "Création du W3C", "1994 : fondation du World Wide Web Consortium afin de coordonner l'évolution des recommandations ouvertes du Web, comme HTML, CSS et les principes d'accessibilité numérique."),
+                    new("image", "Diffusion typographique numérique", "Cette planche symbolique rappelle la continuité historique entre la standardisation de l'imprimerie et celle des formats documentaires ouverts sur le Web.", "printing-press")
                 ],
                 "La stabilité du réseau repose sur des standards ouverts discutés publiquement."),
             _ => new("Défis de sobriété et de confiance", "blueprint", "gallery",
                 [
-                    new("image", "Équilibre numérique", "Illustration locale évoquant la sobriété énergétique des centres de données.", "botanical-plate"),
-                    new("text", "Esprit critique", "Face à l'abondance de contenus automatisés, croiser les sources primaires demeure indispensable."),
-                    new("floating", "Monolithe de mémoire", "Invitation à réfléchir à la pérennité de l'archivage numérique sur plusieurs décennies.", "geometric-monolith")
+                    new("image", "Équilibre environnemental", "Cette illustration symbolique souligne la nécessité d'évaluer l'empreinte énergétique et matérielle des centres de données, des réseaux mobiles et des terminaux numériques.", "botanical-plate"),
+                    new("text", "Esprit critique en ligne", "Face à la surabondance de contenus automatisés ou non vérifiés, croiser les sources primaires et distinguer faits datés et interprétations reste une compétence indispensable."),
+                    new("floating", "Monolithe de mémoire pérenne", "Cet objet évoque le défi de l'archivage numérique sur plusieurs décennies, face à l'obsolescence rapide des formats, des logiciels et des supports physiques.", "geometric-monolith"),
+                    new("timeline", "Vers un numérique soutenable", "Années 2020 : multiplication des référentiels d'écoconception web et des débats internationaux sur la gouvernance de l'intelligence artificielle et la protection des données.")
                 ],
                 "Les enjeux actuels concernent l'impact énergétique du numérique, la résilience et la vérification des sources.")
         };

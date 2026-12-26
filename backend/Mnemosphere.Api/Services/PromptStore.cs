@@ -1,11 +1,15 @@
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.Options;
 
 namespace Mnemosphere.Api.Services;
 
-public sealed class PromptStore
+public sealed partial class PromptStore
 {
     private readonly string _rootPath;
     private readonly ILogger<PromptStore> _logger;
+
+    [GeneratedRegex(@"^v\d+$", RegexOptions.CultureInvariant)]
+    private static partial Regex VersionNameRegex();
 
     public PromptStore(IOptions<AiOptions> options, IWebHostEnvironment env, ILogger<PromptStore> logger)
     {
@@ -19,21 +23,23 @@ public sealed class PromptStore
     public IReadOnlyList<string> ListVersions()
     {
         if (!Directory.Exists(_rootPath))
-            return ["v1", "v2"];
+            return ["v1", "v2", "v3"];
 
         var versions = Directory.GetDirectories(_rootPath)
             .Select(Path.GetFileName)
-            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .Where(name => !string.IsNullOrWhiteSpace(name) && VersionNameRegex().IsMatch(name))
             .Select(name => name!)
             .OrderBy(name => name, StringComparer.Ordinal)
             .ToList();
 
-        return versions.Count > 0 ? versions : ["v1", "v2"];
+        return versions.Count > 0 ? versions : ["v1", "v2", "v3"];
     }
 
     public string GetPrompt(string version, string kind)
     {
-        var safeVersion = version is "v1" or "v2" ? version : "v1";
+        var safeVersion = !string.IsNullOrWhiteSpace(version) && VersionNameRegex().IsMatch(version)
+            ? version
+            : "v1";
         var safeKind = kind switch
         {
             "plan" => "plan.system.txt",

@@ -145,6 +145,46 @@ public sealed class MuseumJsonValidatorTests
     }
 
     [Fact]
+    public void ValidateRoom_RejectsDuplicateExhibitTitlesAndShortV3Text()
+    {
+        const string dupInRoom = """
+            {
+              "title": "Salle test",
+              "mood": "warm",
+              "layout": "circle",
+              "exhibits": [
+                { "type": "text", "title": "Fondation du port", "text": "En 1907, le port est transformé et ouvre une nouvelle phase commerciale pour la ville." },
+                { "type": "timeline", "title": "Fondation du port", "text": "1907 : autre entrée portant exactement le même titre dans la même salle." }
+              ]
+            }
+            """;
+
+        var dupResult = MuseumJsonValidator.ValidateRoom(dupInRoom);
+        Assert.False(dupResult.IsValid);
+        Assert.Contains(dupResult.Errors, e => e.Contains("duplicated in this room"));
+
+        const string tooShort = """
+            {
+              "title": "Salle courte",
+              "mood": "night",
+              "layout": "gallery",
+              "exhibits": [
+                { "type": "text", "title": "Art Déco", "text": "Détail d'un immeuble Art Déco." }
+              ]
+            }
+            """;
+
+        var shortResult = MuseumJsonValidator.ValidateRoom(tooShort, minExhibitTextLength: 80);
+        Assert.False(shortResult.IsValid);
+        Assert.Contains(shortResult.Errors, e => e.Contains("at least 80 characters"));
+
+        var priorTitles = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Art Déco" };
+        var crossRoomResult = MuseumJsonValidator.ValidateRoom(tooShort, usedExhibitTitles: priorTitles, minExhibitTextLength: 10);
+        Assert.False(crossRoomResult.IsValid);
+        Assert.Contains(crossRoomResult.Errors, e => e.Contains("already used in a previous room"));
+    }
+
+    [Fact]
     public void DemoAiGenerator_ProducesValidPlanAndRooms()
     {
         var planRaw = DemoAiGenerator.Generate(new AiCompletionRequest(

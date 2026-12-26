@@ -91,11 +91,16 @@ export function GuideDrawer({ museumId, exhibit, room, onClose }: GuideDrawerPro
         <DisclaimerBanner />
 
         {imgUrl && (
-          <img
-            src={imgUrl}
-            alt={exhibit.title}
-            style={{ width: '100%', borderRadius: 8, border: '1px solid var(--border)' }}
-          />
+          <figure style={{ margin: 0 }}>
+            <img
+              src={imgUrl}
+              alt={`Illustration symbolique : ${exhibit.title}`}
+              style={{ width: '100%', borderRadius: 8, border: '1px solid var(--border)' }}
+            />
+            <figcaption style={{ fontSize: '0.74rem', color: 'var(--ink-muted)', marginTop: '0.25rem' }}>
+              Illustration symbolique locale ({exhibit.assetId}) — licence CC0-1.0
+            </figcaption>
+          </figure>
         )}
 
         <p style={{ margin: 0 }}>{exhibit.text}</p>

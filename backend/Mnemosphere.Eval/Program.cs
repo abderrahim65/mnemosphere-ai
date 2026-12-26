@@ -84,13 +84,22 @@ foreach (var topic in topics)
 
     var roomDetails = new List<object>();
     var firstRoom = true;
+    var usedTitles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    var usedAssets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    var coveredSummaries = new List<string>();
+    var minTextLen = string.Equals(promptVersion, "v3", StringComparison.OrdinalIgnoreCase) ? 80 : 10;
+
     foreach (var roomPlan in planValidation.Value.Rooms.OrderBy(r => r.Order))
     {
         totalRooms++;
-        var roomUser = PromptSafety.WrapRoomUserPrompt(topic.Topic, JsonSerializer.Serialize(roomPlan, jsonOpts));
+        var priorContext = coveredSummaries.Count == 0
+            ? null
+            : $"Salles et objets déjà couverts (ne pas répéter) : {string.Join(" | ", coveredSummaries)}. assetId déjà utilisés : {string.Join(", ", usedAssets.OrderBy(x => x))}.";
+        var roomUser = PromptSafety.WrapRoomUserPrompt(topic.Topic, JsonSerializer.Serialize(roomPlan, jsonOpts), priorRoomsContext: priorContext);
         var ok1 = false;
         var ok2 = false;
         var errs = new List<string>();
+        var titleSnapshot = new HashSet<string>(usedTitles, StringComparer.OrdinalIgnoreCase);
 
         try
         {
@@ -100,10 +109,19 @@ foreach (var topic in topics)
                 firstRoomLatencies.Add(sw.Elapsed.TotalMilliseconds);
                 firstRoom = false;
             }
-            var rv = MuseumJsonValidator.ValidateRoom(rawRoom);
+            var rv = MuseumJsonValidator.ValidateRoom(rawRoom, titleSnapshot, minTextLen);
             ok1 = rv.IsValid;
             ok2 = rv.IsValid;
             errs.AddRange(rv.Errors);
+            if (rv.IsValid && rv.Value is not null)
+            {
+                foreach (var ex in rv.Value.Exhibits)
+                {
+                    usedTitles.Add(ex.Title.Trim());
+                    if (!string.IsNullOrWhiteSpace(ex.AssetId)) usedAssets.Add(ex.AssetId);
+                }
+                coveredSummaries.Add($"Salle {roomPlan.Order} « {rv.Value.Title} » : {string.Join(", ", rv.Value.Exhibits.Select(e => e.Title))}");
+            }
         }
         catch (Exception ex)
         {
@@ -114,11 +132,20 @@ foreach (var topic in topics)
         {
             try
             {
-                var retryUser = PromptSafety.WrapRoomUserPrompt(topic.Topic, JsonSerializer.Serialize(roomPlan, jsonOpts), string.Join("; ", errs));
+                var retryUser = PromptSafety.WrapRoomUserPrompt(topic.Topic, JsonSerializer.Serialize(roomPlan, jsonOpts), string.Join("; ", errs), priorContext);
                 var rawRetry = await CompleteAsync(mode, http, baseUrl, apiKey, model, roomSystem, retryUser, "room", topic.Topic, topic.Rooms, roomPlan.Order, jsonOpts);
-                var rv2 = MuseumJsonValidator.ValidateRoom(rawRetry);
+                var rv2 = MuseumJsonValidator.ValidateRoom(rawRetry, titleSnapshot, minTextLen);
                 ok2 = rv2.IsValid;
                 errs = rv2.Errors.ToList();
+                if (rv2.IsValid && rv2.Value is not null)
+                {
+                    foreach (var ex in rv2.Value.Exhibits)
+                    {
+                        usedTitles.Add(ex.Title.Trim());
+                        if (!string.IsNullOrWhiteSpace(ex.AssetId)) usedAssets.Add(ex.AssetId);
+                    }
+                    coveredSummaries.Add($"Salle {roomPlan.Order} « {rv2.Value.Title} » : {string.Join(", ", rv2.Value.Exhibits.Select(e => e.Title))}");
+                }
             }
             catch (Exception ex)
             {

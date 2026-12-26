@@ -47,7 +47,12 @@ export function ReadingMode2D({ rooms, onSelectExhibit, webglUnavailable = false
                     </div>
 
                     {imgUrl && (ex.type === 'image' || ex.type === 'floating') && (
-                      <img src={imgUrl} alt={ex.title} loading="lazy" />
+                      <figure style={{ margin: 0 }}>
+                        <img src={imgUrl} alt={`Illustration symbolique : ${ex.title}`} loading="lazy" />
+                        <figcaption style={{ fontSize: '0.72rem', color: 'var(--ink-muted)', marginTop: '0.2rem' }}>
+                          Illustration symbolique locale ({ex.assetId})
+                        </figcaption>
+                      </figure>
                     )}
 
                     <h3 style={{ fontSize: '1.05rem', marginBottom: 0 }}>{ex.title}</h3>

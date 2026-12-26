@@ -77,7 +77,10 @@ public static partial class MuseumJsonValidator
             : new(false, null, errors);
     }
 
-    public static ValidationResult<MuseumRoomPayload> ValidateRoom(string rawJson)
+    public static ValidationResult<MuseumRoomPayload> ValidateRoom(
+        string rawJson,
+        IReadOnlySet<string>? usedExhibitTitles = null,
+        int minExhibitTextLength = 10)
     {
         var errors = new List<string>();
         var cleaned = StripJsonWrapper(rawJson);
@@ -130,6 +133,7 @@ public static partial class MuseumJsonValidator
         }
         else
         {
+            var seenInRoom = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             for (var i = 0; i < payload.Exhibits.Count; i++)
             {
                 var ex = payload.Exhibits[i];
@@ -138,7 +142,16 @@ public static partial class MuseumJsonValidator
                     errors.Add($"{prefix}.type '{ex.Type}' is not allowed.");
 
                 ValidateSafeText(ex.Title, $"{prefix}.title", 2, 100, errors);
-                ValidateSafeText(ex.Text, $"{prefix}.text", 10, 700, errors);
+                ValidateSafeText(ex.Text, $"{prefix}.text", Math.Clamp(minExhibitTextLength, 10, 200), 700, errors);
+
+                if (!string.IsNullOrWhiteSpace(ex.Title))
+                {
+                    var normalizedTitle = ex.Title.Trim();
+                    if (!seenInRoom.Add(normalizedTitle))
+                        errors.Add($"{prefix}.title '{normalizedTitle}' is duplicated in this room.");
+                    else if (usedExhibitTitles is not null && usedExhibitTitles.Contains(normalizedTitle))
+                        errors.Add($"{prefix}.title '{normalizedTitle}' was already used in a previous room; choose a distinct exhibit.");
+                }
 
                 if (!LocalAssetCatalog.IsValidAsset(ex.AssetId))
                     errors.Add($"{prefix}.assetId '{ex.AssetId}' is not in the local asset catalog.");

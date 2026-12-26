@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mnemosphere — Diapositives de soutenance (8 min)</title>
+  <style>
+    :root {
+      --bg: #f6f2ea;
+      --surface: #fcfaf5;
+      --ink: #181c22;
+      --muted: #565d68;
+      --accent: #1d4d8f;
+      --brass: #b07428;
+      --sage: #2a634d;
+      --danger: #9f332c;
+      --border: #dad2c3;
+      --font-display: Georgia, "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%; overflow: hidden;
+      background: #141921; color: var(--ink); font-family: var(--font-sans);
+    }
+    .deck { position: relative; width: 100vw; height: 100vh; }
+    .slide {
+      position: absolute; inset: 0;
+      display: none; flex-direction: column; justify-content: center;
+      padding: clamp(2rem, 5vw, 4.5rem);
+      background: var(--bg);
+      border-top: 8px solid var(--accent);
+    }
+    .slide.dark { background: #142238; color: #f4efe6; border-top-color: var(--brass); }
+    .slide.active { display: flex; }
+    .eyebrow {
+      font-family: var(--font-mono); font-size: 0.85rem;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 0.9rem;
+    }
+    .slide.dark .eyebrow { color: #e2b46d; }
+    h1, h2 { font-family: var(--font-display); line-height: 1.12; margin: 0 0 1rem; }
+    h1 { font-size: clamp(2.6rem, 5vw, 4.4rem); max-width: 18ch; }
+    h2 { font-size: clamp(1.9rem, 3.3vw, 2.8rem); }
+    p, li { font-size: clamp(1rem, 1.5vw, 1.24rem); line-height: 1.55; }
+    .lead { max-width: 60ch; color: var(--muted); }
+    .slide.dark .lead { color: #ced8e6; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; margin-top: 1.2rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; margin-top: 1.2rem; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.25rem 1.4rem;
+    }
+    .slide.dark .card { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.16); }
+    .kpi { font-family: var(--font-display); font-size: 2.35rem; color: var(--accent); line-height: 1.05; }
+    .slide.dark .kpi { color: #e6bd78; }
+    .kpi-label { font-size: 0.9rem; color: var(--muted); margin-top: 0.35rem; }
+    .slide.dark .kpi-label { color: #c7d3e3; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.96rem; }
+    th, td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    code { font-family: var(--font-mono); font-size: 0.9em; background: rgba(29,77,143,0.1); padding: 0.1rem 0.35rem; border-radius: 4px; }
+    .slide.dark code { background: rgba(255,255,255,0.14); color: #f7ebd4; }
+    .badge {
+      display: inline-block; padding: 0.18rem 0.65rem; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; background: #e4f0ea; color: var(--sage);
+    }
+    .badge-warn { background: #f6ebd9; color: #7a4c12; }
+    .flow {
+      display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+      margin-top: 1.5rem; font-family: var(--font-mono); font-size: 0.95rem;
+    }
+    .flow-box {
+      padding: 0.85rem 1.15rem; border-radius: 10px;
+      background: var(--surface); border: 2px solid var(--accent); font-weight: 700;
+    }
+    .hud {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.6rem 1.25rem;
+      background: rgba(16, 22, 30, 0.86); color: #f4efe6;
+      font-family: var(--font-mono); font-size: 0.78rem;
+    }
+    .hud button {
+      background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.22);
+      padding: 0.28rem 0.65rem; border-radius: 6px; cursor: pointer; font-family: inherit;
+    }
+    .progress {
+      position: fixed; top: 0; left: 0; height: 4px; background: var(--brass);
+      transition: width 180ms ease; z-index: 20;
+    }
+    @media (max-width: 820px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media print {
+      html, body { overflow: visible; height: auto; }
+      .slide { display: flex !important; position: relative; height: 100vh; page-break-after: always; }
+      .hud, .progress { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <main class="deck" id="deck">
+    <!-- 1 -->
+    <section class="slide dark active">
+      <div class="eyebrow">Soutenance · 8 minutes · MVP F01–F12</div>
+      <h1>Mnemosphere</h1>
+      <p class="lead">Transformer un sujet en français en <strong>musée 3D explorable par défilement</strong>, généré par IA sous forme de JSON strict validé côté serveur.</p>
+      <div class="grid-3" style="max-width: 880px;">
+        <div class="card"><div class="kpi">0 DH</div><div class="kpi-label">Licences &amp; services (local + build.nvidia.com)</div></div>
+        <div class="card"><div class="kpi">F01–F12</div><div class="kpi-label">Périmètre MVP complet, UI en français</div></div>
+        <div class="card"><div class="kpi">R01–R11</div><div class="kpi-label">Plan de recette automatisé et vérifié</div></div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide">
+      <div class="eyebrow">0:00 – 1:00 · Problème &amp; principe technique</div>
+      <h2>Pourquoi Mnemosphere ?</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Texte long difficile</h3>
+          <p>Un long cours est linéaire, peu visuel et difficile à parcourir rapidement en révision.</p>
+        </div>
+        <div class="card">
+          <h3>3D manuelle coûteuse</h3>
+          <p>Concevoir une visite 3D à la main demande du temps et des compétences de modélisation.</p>
+        </div>
+        <div class="card">
+          <h3>Chatbot peu structuré</h3>
+          <p>Une réponse conversationnelle ne se partage pas comme une exposition organisée.</p>
+        </div>
+      </div>
+      <div class="card" style="margin-top: 1.4rem; border-left: 6px solid var(--brass);">
+        <strong>Principe central :</strong> l'IA ne génère <strong>aucun modèle 3D</strong>, ni code, ni URL. Elle produit une description JSON validée côté serveur, assemblée avec des éléments préfabriqués locaux (52 ko de SVG CC0-1.0 et 12 silhouettes 3D).
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide">
+      <div class="eyebrow">Architecture &amp; sécurité</div>
+      <h2>Flux de données et garde-fous</h2>
+      <div class="flow">
+        <div class="flow-box">React + R3F + Vite</div>
+        <span>→ REST / Cookie HttpOnly + CSRF →</span>
+        <div class="flow-box">ASP.NET Core (.NET 10)</div>
+        <span>→ EF Core →</span>
+        <div class="flow-box">PostgreSQL 18</div>
+      </div>
+      <div class="flow" style="margin-top: 0.9rem;">
+        <div class="flow-box">GenerationWorker + SignalR</div>
+        <span>→ HTTPS + Bearer (user-secrets) →</span>
+        <div class="flow-box">build.nvidia.com</div>
+      </div>
+      <div class="grid-2" style="margin-top: 1.5rem;">
+        <div class="card">
+          <h3>Sécurité serveur</h3>
+          <ul>
+            <li>Clé API dans <code>.NET user-secrets</code> uniquement (jamais dans le navigateur ni Git).</li>
+            <li>Contrôle d'accès vérifié côté serveur, y compris sur le hub SignalR (<code>JoinMuseum</code>).</li>
+            <li>Rate limiting : <code>auth</code> (30/min), <code>generation</code> (15/min), guide (20/min).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Protection contre les injections</h3>
+          <ul>
+            <li>Le sujet utilisateur est encapsulé comme <strong>donnée</strong> (<code>&lt;sujet_utilisateur&gt;</code>).</li>
+            <li>Schéma strict : rejet d'URLs, HTML, blocs Markdown et propriétés inconnues.</li>
+            <li>Mention permanente : « Contenu généré par IA, à vérifier ».</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide">
+      <div class="eyebrow">1:00 – 4:00 · Génération progressive &amp; mémoire inter-salles</div>
+      <h2>Des diapositives descriptives sans répétition</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Pipeline validé</h3>
+          <ol>
+            <li>Quota quotidien &amp; idempotence (<code>Idempotency-Key</code>, <strong>R05</strong>).</li>
+            <li>Plan JSON strict (3 à 6 salles) puis génération salle par salle.</li>
+            <li>Mémoire <code>&lt;deja_couvert&gt;</code> : titres, faits et <code>assetId</code> déjà utilisés transmis à chaque salle suivante.</li>
+            <li>1 seule reprise avec modèle de repli en cas de JSON invalide (<strong>R03</strong>) ou reprise après <strong>429</strong> (<strong>R04</strong>).</li>
+            <li>Diffusion progressive en temps réel via <strong>SignalR</strong> (<strong>F04</strong>).</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Contrat JSON de salle (Cahier §6.3)</h3>
+          <pre style="font-family: var(--font-mono); font-size: 0.86rem; background: #182230; color: #eef3fa; padding: 1rem; border-radius: 8px; overflow: auto;">{
+  "title": "Les pionniers d'ARPANET",
+  "mood": "blueprint | warm | night",
+  "layout": "corridor | circle | gallery",
+  "narration": "Introduction contextuelle...",
+  "exhibits": [
+    { "type": "timeline", "title": "...", "text": "1969 : ..." },
+    { "type": "image", "title": "...", "text": "...", "assetId": "network-nodes" },
+    { "type": "floating", "title": "...", "text": "...", "assetId": "circuit-matrix" },
+    { "type": "text", "title": "...", "text": "..." }
+  ]
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide">
+      <div class="eyebrow">Visite 3D &amp; accessibilité</div>
+      <h2>Trois dispositions, quatre types de diapositives</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Dispositions &amp; ambiances</h3>
+          <ul>
+            <li><strong>Couloir</strong> (<code>corridor</code>), <strong>Cercle</strong> (<code>circle</code>), <strong>Galerie ouverte</strong> (<code>gallery</code>).</li>
+            <li>Ambiances : <code>blueprint</code>, <code>warm</code>, <code>night</code>.</li>
+            <li>Caméra GSAP ScrollTrigger + Lenis, navigation clavier <code>←</code> / <code>→</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Panneaux lisibles en 3D</h3>
+          <ul>
+            <li><code>text</code> : diapositive complète multi-lignes (<code>CanvasTexture</code> 1024×640).</li>
+            <li><code>timeline</code> : pastille de date + barre verticale + récit.</li>
+            <li><code>image</code> : SVG local + bandeau légende « Illustration symbolique ».</li>
+            <li><code>floating</code> : 12 silhouettes 3D distinctes + cartel.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Performance &amp; mode 2D</h3>
+          <ul>
+            <li>Bundle initial : <strong>282,6 ko</strong> (84,3 ko gzip) grâce au <code>React.lazy</code>.</li>
+            <li>Assets graphiques locaux : <strong>52 ko</strong> (&lt; 5 Mo).</li>
+            <li>Fallback automatique <strong>Mode 2D</strong> si WebGL indisponible (<strong>R08</strong>).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide">
+      <div class="eyebrow">4:00 – 6:00 · Guide IA, retours &amp; partage</div>
+      <h2>Interaction maîtrisée autour de chaque objet</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Guide IA contextuel (F07)</h3>
+          <p>Questions strictement cadrées sur la fiche et le musée. Refus poli vérifié en réel sur question hors-sujet (« recette de couscous » + URL externe).</p>
+        </div>
+        <div class="card">
+          <h3>Bibliothèque &amp; partage (F08–F09)</h3>
+          <p>Privé par défaut. Renommage, reprise, suppression, et lien public révocable immédiatement (<code>200</code> actif → <code>404</code> révoqué, <strong>R07</strong>).</p>
+        </div>
+        <div class="card">
+          <h3>Retours &amp; signalements (F11)</h3>
+          <p>Boutons « Utile / Signaler » sur chaque exposition et objet, modérés dans l'espace administrateur et intégrés aux métriques qualité.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide">
+      <div class="eyebrow">6:00 – 8:00 · Évaluation IA mesurée (§7.2)</div>
+      <h2>Comparaison des modèles et versions de prompt</h2>
+      <table>
+        <thead>
+          <tr><th>Modèle</th><th>Prompt</th><th>Salles</th><th>1er essai</th><th>Après reprise</th><th>Médiane 1re salle</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>demo-local-generator</code></td><td>v1</td><td>81</td><td>100 %</td><td>100 %</td><td>0,1 ms</td></tr>
+          <tr><td><code>nemotron-3.5-super-vl-120b-a12b</code></td><td>v1</td><td>8</td><td>100 %</td><td>100 %</td><td>18 009 ms</td></tr>
+          <tr><td><code>nemotron-3.5-super-vl-120b-a12b</code></td><td>v2 <em>(avant fix)</em></td><td>0</td><td>0 %</td><td>0 %</td><td>—</td></tr>
+          <tr><td><code>nemotron-3.5-super-vl-120b-a12b</code></td><td>v2 <em>(après fix)</em></td><td>4</td><td>75 %</td><td>100 %</td><td>8 565 ms</td></tr>
+          <tr><td><code>nemotron-3.5-lightning-30b-a3b</code></td><td>v1</td><td>11</td><td><strong>100 %</strong></td><td><strong>100 %</strong></td><td><strong>10 183 ms</strong></td></tr>
+          <tr><td><code>nemotron-3.5-lightning-30b-a3b</code></td><td>v2 <em>(après fix)</em></td><td>11</td><td><strong>100 %</strong></td><td><strong>100 %</strong></td><td><strong>14 277 ms</strong></td></tr>
+        </tbody>
+      </table>
+      <p class="lead" style="margin-top: 1rem; font-size: 0.96rem;">
+        Décision : modèle principal par défaut basculé vers <code>nvidia/nemotron-3.5-lightning-30b-a3b</code> (100 % au 1er essai, &lt; 15 s).
+        Nouveau prompt <strong>v3</strong> créé pour des diapositives plus riches et sans répétition inter-salles (<code>&lt;deja_couvert&gt;</code>).
+      </p>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide">
+      <div class="eyebrow">Recette R01–R11 &amp; tests automatisés</div>
+      <h2>Ce qui a été exécuté et vérifié</h2>
+      <div class="grid-3">
+        <div class="card"><div class="kpi">15 / 15</div><div class="kpi-label">Tests xUnit (validation, R01, R03, R04, R05, R07, R10, SignalR auth)</div></div>
+        <div class="card"><div class="kpi">5 / 5</div><div class="kpi-label">Tests Vitest + React Testing Library</div></div>
+        <div class="card"><div class="kpi">6 / 6</div><div class="kpi-label">E2E Playwright Chromium (WebSocket SignalR, WebGL off, offline)</div></div>
+      </div>
+      <div class="grid-2" style="margin-top: 1.2rem;">
+        <div class="card">
+          <span class="badge">R11 PASS</span>
+          <p style="margin-top: 0.6rem;">Migrations PostgreSQL 18 appliquées, sauvegarde <code>pg_dump</code> (41 ko), suppression DB, restauration <code>pg_restore</code> : <code>users=2, museums=3, rooms=10, exhibits=34</code>.</p>
+        </div>
+        <div class="card">
+          <span class="badge">R09 &amp; F07 PASS</span>
+          <p style="margin-top: 0.6rem;">Tests live sur <code>build.nvidia.com</code> : injection sur le plan neutralisée (<code>HTTP 200</code>, JSON propre) et refus poli hors-sujet par le guide IA.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide dark">
+      <div class="eyebrow">Limites assumées &amp; suite du projet</div>
+      <h2>Prochaines étapes humaines &amp; conclusion</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>À compléter par l'équipe</h3>
+          <ul>
+            <li>Campagne complète sur les <strong>40 sujets</strong> (20 <code>dev</code> + 20 <code>frozen</code>) avec <code>Mnemosphere.Eval</code>.</li>
+            <li>Double vérification factuelle humaine (cible ≥ 90 %, cohérence ≥ 4/5).</li>
+            <li>5 entretiens utilisateurs (§1.2) — grille prête dans <code>PRESENTATION_PLAN.md</code>.</li>
+            <li>Mesure FPS sur GPU de démonstration (≥ 30 FPS) et vidéo de secours.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Bilan MVP</h3>
+          <ul>
+            <li>Périmètre F01–F12 opérationnel en local, 100 % en français.</li>
+            <li>Mode dégradé hors-ligne complet (<code>AI_PROVIDER=Demo</code>, assets locaux).</li>
+            <li>Gouvernance IA traçable (modèle, prompt, rollback, journal d'audit).</li>
+          </ul>
+          <p style="margin-top: 1rem; color: #e2b46d; font-family: var(--font-mono); font-size: 0.88rem;">
+            Merci pour votre attention — place aux questions.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hud">
+    <span>Mnemosphere · Diapositives de soutenance</span>
+    <span id="counter">1 / 9</span>
+    <div style="display:flex; gap:0.4rem;">
+      <button type="button" id="prev">←</button>
+      <button type="button" id="next">→</button>
+      <button type="button" id="fs">Plein écran (F)</button>
+    </div>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    const progress = document.getElementById('progress');
+    let idx = 0;
+
+    function show(n) {
+      idx = Math.max(0, Math.min(slides.length - 1, n));
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      counter.textContent = `${idx + 1} / ${slides.length}`;
+      progress.style.width = `${((idx + 1) / slides.length) * 100}%`;
+    }
+
+    document.getElementById('prev').onclick = () => show(idx - 1);
+    document.getElementById('next').onclick = () => show(idx + 1);
+    document.getElementById('fs').onclick = () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(idx + 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(idx - 1); }
+      else if (e.key === 'Home') show(0);
+      else if (e.key === 'End') show(slides.length - 1);
+      else if (e.key.toLowerCase() === 'f') document.getElementById('fs').click();
+    });
+
+    show(0);
+  </script>
+</body>
+</html>

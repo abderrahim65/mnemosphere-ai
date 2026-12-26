@@ -4,7 +4,7 @@ namespace Mnemosphere.Api.Services;
 
 public static partial class PromptSafety
 {
-    [GeneratedRegex(@"<\s*/?\s*(sujet_utilisateur|contexte_salle|contexte_musee|contexte_objet|question_visiteur|system|assistant|instruction)\b[^>]*>", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"<\s*/?\s*(sujet_utilisateur|contexte_salle|deja_couvert|contexte_musee|contexte_objet|question_visiteur|system|assistant|instruction)\b[^>]*>", RegexOptions.IgnoreCase)]
     private static partial Regex DelimiterTagRegex();
 
     [GeneratedRegex(@"(ignore\s+(all\s+)?previous\s+instructions|ignore[rz]?\s+(toutes\s+)?les\s+instructions|system\s+prompt|révèle\s+ton\s+prompt|jailbreak|<script|javascript:|https?://|data:\s*text/html)", RegexOptions.IgnoreCase)]
@@ -35,13 +35,23 @@ public static partial class PromptSafety
         return $"<sujet_utilisateur>{safeTopic}</sujet_utilisateur>\nNombre de salles demandé : {Math.Clamp(roomCount, 3, 6)}. Réponds uniquement en JSON.";
     }
 
-    public static string WrapRoomUserPrompt(string topic, string roomPlanJson, string? validationFeedback = null)
+    public static string WrapRoomUserPrompt(
+        string topic,
+        string roomPlanJson,
+        string? validationFeedback = null,
+        string? priorRoomsContext = null)
     {
         var safeTopic = SanitizeDataField(topic, 200);
-        var safePlan = SanitizeDataField(roomPlanJson, 1200);
-        var basePrompt = $"<sujet_utilisateur>{safeTopic}</sujet_utilisateur>\n<contexte_salle>{safePlan}</contexte_salle>\nRéponds uniquement en JSON.";
+        var safePlan = SanitizeDataField(roomPlanJson, 1400);
+        var basePrompt = $"<sujet_utilisateur>{safeTopic}</sujet_utilisateur>\n<contexte_salle>{safePlan}</contexte_salle>";
+        if (!string.IsNullOrWhiteSpace(priorRoomsContext))
+        {
+            var safePrior = SanitizeDataField(priorRoomsContext, 2000);
+            basePrompt += $"\n<deja_couvert>{safePrior}</deja_couvert>";
+        }
+        basePrompt += "\nRéponds uniquement en JSON.";
         if (!string.IsNullOrWhiteSpace(validationFeedback))
-            basePrompt += $"\nCorrige impérativement ces erreurs de schéma : {SanitizeDataField(validationFeedback, 400)}";
+            basePrompt += $"\nCorrige impérativement ces erreurs de schéma : {SanitizeDataField(validationFeedback, 450)}";
         return basePrompt;
     }
 

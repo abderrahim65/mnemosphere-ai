@@ -183,7 +183,7 @@ public sealed class AiConfiguration
     public int Id { get; set; } = 1;
     public string ActiveModel { get; set; } = "nvidia/nemotron-3.5-lightning-30b-a3b";
     public string FallbackModel { get; set; } = "nvidia/nemotron-3.5-super-vl-120b-a12b";
-    public string ActivePromptVersion { get; set; } = "v1";
+    public string ActivePromptVersion { get; set; } = "v3";
     public string SchemaVersion { get; set; } = "v1";
     public string? PreviousModel { get; set; }
     public string? PreviousPromptVersion { get; set; }

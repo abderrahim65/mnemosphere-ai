@@ -15,7 +15,7 @@ public sealed class AiOptions
         "nvidia/nemotron-3.5-lightning-30b-a3b",
         "nvidia/nemotron-3.5-super-vl-120b-a12b"
     ];
-    public string ActivePromptVersion { get; set; } = "v1";
+    public string ActivePromptVersion { get; set; } = "v3";
     public string SchemaVersion { get; set; } = "v1";
     public string PromptsRootPath { get; set; } = "../../ai/prompts";
     public int RequestTimeoutSeconds { get; set; } = 60;

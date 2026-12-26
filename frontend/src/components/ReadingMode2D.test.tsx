@@ -31,7 +31,7 @@ describe('ReadingMode2D & DisclaimerBanner', () => {
 
     expect(screen.getByText(/WebGL n'est pas disponible/i)).toBeInTheDocument();
     expect(screen.getByText('ARPANET')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Topologie' })).toHaveAttribute('src', '/assets/exhibits/network-nodes.svg');
+    expect(screen.getByRole('img', { name: /Topologie/i })).toHaveAttribute('src', '/assets/exhibits/network-nodes.svg');
 
     fireEvent.click(screen.getAllByRole('button', { name: /Détails & guide IA/i })[0]);
     expect(onSelect).toHaveBeenCalledTimes(1);
